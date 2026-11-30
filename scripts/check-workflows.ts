@@ -99,9 +99,10 @@ if (import.meta.main) {
   const files = Bun.argv.slice(2);
   const failures: string[] = [];
   let selfHosted = 0;
-  const texts = await Promise.all(files.map((f) => Bun.file(f).text()));
-  for (const [i, f] of files.entries()) {
-    const result = checkWorkflow(basename(f), texts[i] ?? "");
+  const results = await Promise.all(
+    files.map(async (f) => checkWorkflow(basename(f), await Bun.file(f).text())),
+  );
+  for (const result of results) {
     selfHosted += result.reached;
     failures.push(...result.failures);
   }
