@@ -12,7 +12,7 @@ export function rename(text: string, name: string): string {
 }
 
 /** Sets the `license` field of a package.json or a Cargo.toml, wherever one is written. */
-export function setLicenceField(path: string, text: string, id: string): string {
+function setLicenceField(path: string, text: string, id: string): string {
   if (path.endsWith("package.json")) {
     return text.replace(/^(\s*"license":\s*)"[^"]*"/m, `$1"${id}"`);
   }

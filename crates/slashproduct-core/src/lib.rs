@@ -1,6 +1,7 @@
-//! The SlashProduct engine. The binary in `crates/slashproduct` is its command line.
+//! The `SlashProduct` engine. The binary in `crates/slashproduct` is its command line.
 
 /// The greeting the `greet` command prints.
+#[must_use]
 pub fn greet(name: &str) -> String {
     format!("Hello, {name}, from SlashProduct.")
 }

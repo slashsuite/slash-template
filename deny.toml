@@ -1,0 +1,24 @@
+# cargo-deny: advisories, licences, bans and sources for the cargo workspace. The gate runs
+# `cargo deny --locked check`.
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "deny"
+
+[licenses]
+version = 2
+allow = ["MIT", "Apache-2.0", "Unicode-3.0", "Elastic-2.0"]
+confidence-threshold = 0.9
+# The list is for the crates a product will add; an allowance nothing uses yet is not a warning.
+unused-allowed-license = "allow"
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

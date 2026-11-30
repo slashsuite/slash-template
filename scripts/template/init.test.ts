@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { checkProduct } from "./check.ts";
-import { listFiles } from "./files.ts";
+import { jsonField, listFiles } from "./files.ts";
 import { type Engine, type Licence, UsageError, parseOptions } from "./options.ts";
 
 const templateRoot = join(import.meta.dirname, "..", "..");
@@ -80,9 +80,9 @@ describe("init", () => {
   it("writes the CLI shortcut for the CLI that is kept", () => {
     const rust = copyTemplate();
     init(rust, ["--name", "TaskSlash", "--licence", "mit", "--engine", "rust", "--engine", "ts"]);
-    const scripts = JSON.parse(readFileSync(join(rust, "package.json"), "utf8")).scripts;
-    expect(scripts.taskslash).toBe("cargo run --quiet --package taskslash --");
-    expect(scripts["test:e2e"]).toBeUndefined();
+    const pkg = readFileSync(join(rust, "package.json"), "utf8");
+    expect(jsonField(pkg, "scripts", "taskslash")).toBe("cargo run --quiet --package taskslash --");
+    expect(jsonField(pkg, "scripts", "test:e2e")).toBeUndefined();
   });
 
   it("refuses a usage error with exit 2 and changes nothing", () => {

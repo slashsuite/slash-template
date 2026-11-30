@@ -41,3 +41,13 @@ export function removeIfEmpty(root: string, dir: string): void {
     if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) throw error;
   }
 }
+
+/** The value at `keys` in a JSON text, or undefined where a step is missing or not an object. */
+export function jsonField(text: string, ...keys: string[]): unknown {
+  let value: unknown = JSON.parse(text);
+  for (const key of keys) {
+    if (typeof value !== "object" || value === null) return undefined;
+    value = Object.getOwnPropertyDescriptor(value, key)?.value;
+  }
+  return value;
+}

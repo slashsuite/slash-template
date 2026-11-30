@@ -52,8 +52,9 @@ and a change is green when all of them pass **from the worktree**:
 ```bash
 bun scripts/check-workflows.ts .github/workflows/*.yml   # no unguarded self-hosted job
 bun install --frozen-lockfile     # a fresh worktree has no node_modules
+bun run audit                     # bun audit: npm advisories for every installed package
 bun run typecheck                 # moon run :typecheck  (tsc, strict)
-bun run lint                      # moon run :lint, then check-dashes
+bun run lint                      # moon run :lint, then check-dashes, then knip
 bun run format:check              # oxfmt --check (`bun run format` fixes)
 bun run test                      # moon run :test
 bun run build                     # moon run :build
@@ -64,6 +65,9 @@ For the crates, `lint` is `cargo clippy --all-targets -- -D warnings`, `test` is
 `build` is `cargo build`, all `--locked`; `format:check` also runs `moon run :format-check`
 (`cargo fmt --check`, and `cargo fmt` fixes it). On a new machine run `rustup toolchain install`
 first: it installs the toolchain `rust-toolchain.toml` pins (the `gate` job does the same).
+Every crate inherits the `[workspace.lints]` in the root `Cargo.toml` (`[lints] workspace = true`),
+clippy's `pedantic` group included. The `gate` job also runs `cargo deny --locked check` against
+`deny.toml` (advisories, licences, bans, sources); locally, `cargo install cargo-deny --locked` once.
 
 <!-- template:end rust -->
 <!-- template:begin web -->
@@ -77,7 +81,10 @@ chromium-headless-shell)`. `ui-review.yml` checks the UI is built the UISlash wa
 One project: `bunx moon run scripts:typecheck`. moon caches in `.moon/cache` (gitignored); add `--force` to
 rerun a cached task. A shared moon remote cache sits behind a bearer token read from
 `MOON_REMOTE_TOKEN`; unset, moon warns about a 401 and runs on the local cache, so CI passes with no
-secret. Lint rules are all errors; fix the code, do not disable a rule. A TODO carries an issue:
+secret. Lint rules are all errors; fix the code, do not disable a rule. `.oxlintrc.json` is the one shared
+preset: the `correctness`, `suspicious` and `perf` categories plus the type-aware
+`typescript/no-unsafe-*` rules, so a value typed `any` (`JSON.parse`, say) is narrowed from
+`unknown` before use. knip (`knip.json`) fails on an unused file, export or dependency. A TODO carries an issue:
 `TODO(#123)`.
 
 `bunfig.toml` sets `[install] linker = "isolated"`: a package sees its own declared dependencies and
@@ -90,6 +97,16 @@ the root's, not another package's. Declare what a package imports in that packag
 (a Vitest and Playwright `globalSetup`), which gives it a fresh `TMPDIR` and removes it after. A new
 project's `vitest.config.ts` lists the same `globalSetup`. Scratch goes under `$TMPDIR`, never a
 hardcoded `/tmp`.
+
+## Verify
+
+How an agent proves the product works the way a user does. Fill this in as the product grows.
+
+- Launch: <!-- the command that starts it -->
+- Healthy: <!-- what shows it is up -->
+- Drive: <!-- the user flows to run, and how -->
+- Proof: <!-- what to capture -->
+- Clean up: <!-- what to stop or remove -->
 
 ## Landing
 

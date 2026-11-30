@@ -8,6 +8,7 @@ implicitInputs:
   - "/bunfig.toml"
   - "/tsconfig.base.json"
   - "/.oxlintrc.json"
+  - "/knip.json"
   - "/scripts/check-slop.ts"
   - "/.tool-versions"
 

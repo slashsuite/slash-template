@@ -4,7 +4,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { listFiles } from "./files.ts";
+import { jsonField, listFiles } from "./files.ts";
 import { type Options, PLACEHOLDER, licenceId, nameForms } from "./options.ts";
 import { PART_PATHS } from "./product.ts";
 
@@ -32,7 +32,7 @@ function licenceFields(root: string): { path: string; value: string | undefined 
     .flatMap((path) => {
       const text = readFileSync(join(root, path), "utf8");
       if (path.endsWith("package.json")) {
-        const value: unknown = JSON.parse(text).license;
+        const value = jsonField(text, "license");
         return [{ path, value: typeof value === "string" ? value : undefined }];
       }
       // The workspace root Cargo.toml has no [package] and no licence of its own.
@@ -80,8 +80,8 @@ function checkWeb(check: Check): void {
   expectPath(check, ".github/workflows/ui-review.yml", web);
   if (!web) return;
   const engine = `@hackcove/${nameForms(check.options.name).lower}-engine`;
-  const pkg = JSON.parse(readFileSync(join(check.root, "apps/web/package.json"), "utf8"));
-  if (pkg.dependencies?.[engine] !== "workspace:*")
+  const pkg = readFileSync(join(check.root, "apps/web/package.json"), "utf8");
+  if (jsonField(pkg, "dependencies", engine) !== "workspace:*")
     check.fail(`apps/web does not depend on ${engine}`);
 }
 
