@@ -207,6 +207,9 @@ jobs:
           if grep -n "scripts/init.ts" .github/workflows/ci.yml; then exit 1; fi
       - run: bun install
       - run: bun run audit
+      - name: Install the pinned Rust toolchain once, before moon runs cargo in parallel
+        if: contains(matrix.engines, 'rust')
+        run: rustup toolchain install
       # cargo-deny-action runs in a container that cannot see the product beside the checkout.
       - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         if: contains(matrix.engines, 'rust')
@@ -214,9 +217,6 @@ jobs:
           tool: cargo-deny
       - run: cargo deny --locked check
         if: contains(matrix.engines, 'rust')
-      - name: Install the pinned Rust toolchain once, before moon runs cargo in parallel
-        if: contains(matrix.engines, 'rust')
-        run: rustup toolchain install
       - name: The product matches its flags
         # shellcheck disable=SC2086
         run: bun "$GITHUB_WORKSPACE/scripts/template/assert.ts" . $FLAGS
