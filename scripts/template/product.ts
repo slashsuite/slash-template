@@ -12,7 +12,14 @@ import { hasMarkers, stripBlocks } from "./blocks.ts";
 
 /** The paths each part owns, removed with it. */
 export const PART_PATHS: Record<string, string[]> = {
-  rust: ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "crates", ".moon/tasks/rust.yml"],
+  rust: [
+    "Cargo.toml",
+    "Cargo.lock",
+    "deny.toml",
+    "rust-toolchain.toml",
+    "crates",
+    ".moon/tasks/rust.yml",
+  ],
   cli: ["packages/cli", ".github/workflows/release.yml"],
   engine: ["packages/engine"],
   web: ["apps/web", ".github/workflows/ui-review.yml"],
@@ -30,24 +37,34 @@ function writeLicence(root: string, options: Options, kept: ReadonlySet<string>)
   writeFileSync(join(root, "NOTICE"), text.replaceAll("{{year}}", year));
 }
 
-type Scripts = Record<string, string>;
+type Json = Record<string, unknown>;
 
-function isScripts(value: unknown): value is Scripts {
+function isObject(value: unknown): value is Json {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /** The root scripts: the CLI shortcut runs whichever CLI is kept, and dropped parts lose theirs. */
 function editRootScripts(root: string, kept: ReadonlySet<string>): void {
   const path = join(root, "package.json");
-  const pkg: Record<string, unknown> = JSON.parse(readFileSync(path, "utf8"));
-  const scripts = pkg["scripts"];
-  if (!isScripts(scripts)) throw new Error("package.json has no scripts");
+  const pkg: unknown = JSON.parse(readFileSync(path, "utf8"));
+  const scripts = isObject(pkg) ? pkg["scripts"] : undefined;
+  if (!isObject(scripts)) throw new Error("package.json has no scripts");
   if (!kept.has("cli")) {
     scripts[PLACEHOLDER.lower] = `cargo run --quiet --package ${PLACEHOLDER.lower} --`;
   }
   if (!kept.has("rust")) scripts["format:check"] = "oxfmt --check";
   if (!kept.has("web")) delete scripts["test:e2e"];
   writeFileSync(path, `${JSON.stringify(pkg, null, 2)}\n`);
+}
+
+/** knip's entries for the template's own tests go with them (init always removes self-test). */
+function editKnip(root: string): void {
+  const path = join(root, "knip.json");
+  const text = readFileSync(path, "utf8");
+  // A text edit, not JSON.stringify, so the file stays as oxfmt writes it.
+  const next = text.replace(/"entry": \[[^\]]*\]/, '"entry": ["scripts/*.ts"]');
+  if (next === text) throw new Error("knip.json has no entry list");
+  writeFileSync(path, next);
 }
 
 function removeParts(root: string, kept: ReadonlySet<string>): void {
@@ -88,6 +105,7 @@ export function createProduct(root: string, options: Options): string[] {
   if (!existsSync(join(root, "licences"))) throw new Error(`${root} is not a copy of the template`);
   const kept = keptParts(options);
   editRootScripts(root, kept);
+  editKnip(root);
   writeLicence(root, options, kept);
   removeParts(root, kept);
   rewriteFiles(root, options, kept);

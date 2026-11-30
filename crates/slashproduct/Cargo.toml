@@ -9,3 +9,6 @@ rust-version.workspace = true
 
 [dependencies]
 slashproduct-core = { path = "../slashproduct-core" }
+
+[lints]
+workspace = true

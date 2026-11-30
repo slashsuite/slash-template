@@ -53,6 +53,15 @@ jobs:
       - run: rustup toolchain install
       # template:end rust
       - run: bun install --frozen-lockfile
+      # The npm advisories for every installed package.
+      - run: bun run audit
+      # template:begin rust
+      # Advisories, licences, bans and sources for the crates (deny.toml).
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          command: check
+          arguments: --locked
+      # template:end rust
       - run: bun run typecheck
         env: &moon-remote-token
           MOON_REMOTE_TOKEN: ${{ github.event_name == 'push' && secrets.MOON_CACHE_WRITE_TOKEN || secrets.MOON_CACHE_READ_TOKEN }}
@@ -197,9 +206,17 @@ jobs:
           test ! -e licences
           if grep -n "scripts/init.ts" .github/workflows/ci.yml; then exit 1; fi
       - run: bun install
+      - run: bun run audit
       - name: Install the pinned Rust toolchain once, before moon runs cargo in parallel
         if: contains(matrix.engines, 'rust')
         run: rustup toolchain install
+      # cargo-deny-action runs in a container that cannot see the product beside the checkout.
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        if: contains(matrix.engines, 'rust')
+        with:
+          tool: cargo-deny
+      - run: cargo deny --locked check
+        if: contains(matrix.engines, 'rust')
       - name: The product matches its flags
         # shellcheck disable=SC2086
         run: bun "$GITHUB_WORKSPACE/scripts/template/assert.ts" . $FLAGS
