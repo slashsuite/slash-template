@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { snapshot } from "@slashsuite/pixelslash-playwright";
 
 test("the home page renders", async ({ page }) => {
   const pageErrors: Error[] = [];
@@ -9,4 +10,5 @@ test("the home page renders", async ({ page }) => {
   await expect(page.getByText("Hello, world, from SlashProduct.")).toBeVisible();
   await expect(page.getByText("Something went wrong")).toBeHidden();
   expect(pageErrors.map((error) => error.message)).toEqual([]);
+  await snapshot(page, "home");
 });
