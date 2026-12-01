@@ -99,6 +99,16 @@ The Rust crates need [rustup](https://rustup.rs): `rust-toolchain.toml` pins the
 binary yet.
 
 <!-- template:end rust -->
+<!-- template:begin web -->
+## Visual check
+
+CI's `apps` job uploads the web app's PixelSlash shots (taken by the e2e) on every pull request,
+which gets a PixelSlash status, and on every push to `main`, which becomes the baseline. To turn it
+on, create a project on your PixelSlash server, issue its CI token, and add two repository secrets:
+`PIXELSLASH_SERVER` (the server's URL) and `PIXELSLASH_TOKEN` (the token). Until then the step
+skips with a notice and passes.
+
+<!-- template:end web -->
 See [`AGENTS.md`](AGENTS.md) for the full gate and [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to
 send a change.
 

@@ -78,6 +78,10 @@ function checkWeb(check: Check): void {
   const { web } = check.options;
   expectPath(check, "apps/web", web);
   expectPath(check, ".github/workflows/ui-review.yml", web);
+  const ci = readFileSync(join(check.root, ".github/workflows/ci.yml"), "utf8");
+  if (web !== ci.includes("bunx pixelslash upload"))
+    check.fail(`ci.yml ${web ? "lacks" : "has"} the PixelSlash upload step`);
+  if (!web && ci.toLowerCase().includes("pixelslash")) check.fail("ci.yml mentions PixelSlash");
   if (!web) return;
   const engine = `@hackcove/${nameForms(check.options.name).lower}-engine`;
   const pkg = readFileSync(join(check.root, "apps/web/package.json"), "utf8");
