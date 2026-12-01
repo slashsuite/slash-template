@@ -110,7 +110,7 @@ skips with a notice and passes.
 
 <!-- template:end web -->
 See [`AGENTS.md`](AGENTS.md) for the full gate and [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to
-send a change.
+send a change. [`GLOSSARY.md`](GLOSSARY.md) defines the domain words.
 
 ## Licence
 
