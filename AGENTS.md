@@ -44,7 +44,7 @@ toolchain, so moon never downloads Bun or runs `bun install`. Keep it that way (
 <!-- template:begin web -->
 | `web` | `apps/web` | the web app: TanStack Start on Cloudflare Workers |
 <!-- template:end web -->
-| `scripts` | `scripts` | the repo checks (typecheck and lint only) |
+| `scripts` | `scripts` | the repo checks and their tests |
 
 The `gate` job in `.github/workflows/ci.yml` runs these on GitHub-hosted runners (`ubuntu-latest`),
 and a change is green when all of them pass **from the worktree**:
@@ -59,6 +59,8 @@ bun run format:check              # oxfmt --check (`bun run format` fixes)
 bun run test                      # moon run :test
 bun run build                     # moon run :build
 ```
+
+`gate.json` at the root lists the same steps as CI's `gate` job, in the same order, leaving out the machine setup steps the test names, and `scripts/test/gate-json.test.ts` fails when the two differ.
 
 <!-- template:begin rust -->
 For the crates, `lint` is `cargo clippy --all-targets -- -D warnings`, `test` is `cargo test` and

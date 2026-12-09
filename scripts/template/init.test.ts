@@ -46,6 +46,16 @@ function snapshot(dir: string): Record<string, string> {
   );
 }
 
+/** The step names of a product's gate.json. */
+function gateSteps(dest: string): unknown[] {
+  const list = jsonField(readFileSync(join(dest, "gate.json"), "utf8"), "steps");
+  return Array.isArray(list)
+    ? list.map((step: unknown) =>
+        typeof step === "object" && step !== null && "name" in step ? step.name : undefined,
+      )
+    : [];
+}
+
 describe("init", () => {
   it.each(combinations)("makes a right product for %o", ({ licence, engines, web }) => {
     const flags = [
@@ -83,6 +93,16 @@ describe("init", () => {
     const pkg = readFileSync(join(rust, "package.json"), "utf8");
     expect(jsonField(pkg, "scripts", "taskslash")).toBe("cargo run --quiet --package taskslash --");
     expect(jsonField(pkg, "scripts", "test:e2e")).toBeUndefined();
+  });
+
+  it("drops the deny step from gate.json without rust", () => {
+    const ts = copyTemplate();
+    init(ts, ["--name", "TaskSlash", "--licence", "mit", "--engine", "ts"]);
+    expect(gateSteps(ts)).not.toContain("deny");
+    expect(gateSteps(ts)).toContain("build");
+    const rust = copyTemplate();
+    init(rust, ["--name", "TaskSlash", "--licence", "mit", "--engine", "rust"]);
+    expect(gateSteps(rust)).toContain("deny");
   });
 
   it("refuses a usage error with exit 2 and changes nothing", () => {

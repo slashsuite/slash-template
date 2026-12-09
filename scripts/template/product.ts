@@ -57,12 +57,28 @@ function editRootScripts(root: string, kept: ReadonlySet<string>): void {
   writeFileSync(path, `${JSON.stringify(pkg, null, 2)}\n`);
 }
 
+/** Without rust, gate.json loses its cargo deny step, as ci.yml loses it by its markers. */
+function editGateJson(root: string, kept: ReadonlySet<string>): void {
+  if (kept.has("rust")) return;
+  const path = join(root, "gate.json");
+  const gate: unknown = JSON.parse(readFileSync(path, "utf8"));
+  const steps = isObject(gate) ? gate["steps"] : undefined;
+  if (!Array.isArray(steps)) throw new Error("gate.json has no steps");
+  const index = steps.findIndex((step) => isObject(step) && step["name"] === "deny");
+  if (index === -1) throw new Error("gate.json has no deny step");
+  steps.splice(index, 1);
+  writeFileSync(path, `${JSON.stringify(gate, null, 2)}\n`);
+}
+
 /** knip's entries for the template's own tests go with them (init always removes self-test). */
 function editKnip(root: string): void {
   const path = join(root, "knip.json");
   const text = readFileSync(path, "utf8");
   // A text edit, not JSON.stringify, so the file stays as oxfmt writes it.
-  const next = text.replace(/"entry": \[[^\]]*\]/, '"entry": ["scripts/*.ts"]');
+  const next = text.replace(
+    /"entry": \[[^\]]*\]/,
+    '"entry": ["scripts/*.ts", "scripts/test/**/*.test.ts"]',
+  );
   if (next === text) throw new Error("knip.json has no entry list");
   writeFileSync(path, next);
 }
@@ -106,6 +122,7 @@ export function createProduct(root: string, options: Options): string[] {
   const kept = keptParts(options);
   editRootScripts(root, kept);
   editKnip(root);
+  editGateJson(root, kept);
   writeLicence(root, options, kept);
   removeParts(root, kept);
   rewriteFiles(root, options, kept);
