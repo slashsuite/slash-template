@@ -6,7 +6,7 @@
         "scripts/*.ts",
         "scripts/template/*.test.ts",
         "scripts/template/assert.ts",
-        "scripts/template/vitest.config.ts"
+        "scripts/test/**/*.test.ts"
       ],
       "project": ["scripts/**/*.ts"]
     }

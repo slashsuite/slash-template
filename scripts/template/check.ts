@@ -114,10 +114,31 @@ function checkWorkspace(check: Check): void {
   if (got !== want) check.fail(`.moon/workspace.yml lists ${got}, not ${want}`);
 }
 
+function checkGateJson(check: Check): void {
+  const gate: unknown = JSON.parse(readFileSync(join(check.root, "gate.json"), "utf8"));
+  const steps: unknown =
+    typeof gate === "object" && gate !== null && "steps" in gate ? gate.steps : [];
+  const names = Array.isArray(steps)
+    ? steps.map((step: unknown) =>
+        typeof step === "object" && step !== null && "name" in step ? step.name : undefined,
+      )
+    : [];
+  const rust = check.options.engines.has("rust");
+  if (names.includes("deny") !== rust)
+    check.fail(`gate.json ${rust ? "lacks" : "has"} the deny step`);
+}
+
 export function checkProduct(root: string, options: Options): string[] {
   const failures: string[] = [];
   const check: Check = { root, options, fail: (message) => failures.push(message) };
-  for (const step of [checkLeftovers, checkLicence, checkEngines, checkWeb, checkWorkspace]) {
+  for (const step of [
+    checkLeftovers,
+    checkLicence,
+    checkEngines,
+    checkWeb,
+    checkWorkspace,
+    checkGateJson,
+  ]) {
     step(check);
   }
   return failures;
