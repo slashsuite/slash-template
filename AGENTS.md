@@ -60,7 +60,7 @@ bun run test                      # moon run :test
 bun run build                     # moon run :build
 ```
 
-`gate.json` at the root lists the same steps as CI's `gate` job, in the same order, leaving out machine setup (`rustup toolchain install`), and `scripts/test/gate-json.test.ts` fails when the two differ.
+`gate.json` at the root lists the same steps as CI's `gate` job, in the same order, leaving out the machine setup steps the test names, and `scripts/test/gate-json.test.ts` fails when the two differ.
 
 <!-- template:begin rust -->
 For the crates, `lint` is `cargo clippy --all-targets -- -D warnings`, `test` is `cargo test` and
