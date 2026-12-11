@@ -15,6 +15,10 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Daily, so a new advisory on main shows in the audit before the next pull request.
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
   # template:begin cli
   # release.yml runs this same gate before it publishes.
   workflow_call:
@@ -175,6 +179,8 @@ jobs:
   # the log.
   init:
     name: init (${{ matrix.licence }}, ${{ matrix.engines }}, web ${{ matrix.web }})
+    # The template's own check needs no daily run: the gate job's audit covers main.
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
