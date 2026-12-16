@@ -15,13 +15,6 @@
       }
     },
     {
-      "name": "audit",
-      "run": "bun run audit",
-      "env": {
-        "MOON_BASE": "origin/main"
-      }
-    },
-    {
       "name": "deny",
       "run": "cargo deny --locked check",
       "env": {

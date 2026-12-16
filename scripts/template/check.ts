@@ -23,6 +23,16 @@ function checkLeftovers({ root, fail }: Check): void {
     if (existsSync(join(root, path))) fail(`${path} is still there`);
   }
   const ci = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
+  const audit = ".github/workflows/audit.yml";
+  if (
+    !existsSync(join(root, audit)) ||
+    !readFileSync(join(root, audit)).equals(readFileSync(join(import.meta.dirname, "../..", audit)))
+  )
+    fail("audit.yml must match the template verbatim");
+  for (const path of [".github/workflows/ci.yml", "gate.json"]) {
+    if (/\bbun\s+(?:run\s+)?audit\b/.test(readFileSync(join(root, path), "utf8")))
+      fail(path + " still runs audit");
+  }
   if (ci.includes("scripts/init.ts")) fail("ci.yml still has the template's self-test job");
 }
 

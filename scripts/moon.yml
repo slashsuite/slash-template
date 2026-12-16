@@ -22,6 +22,7 @@ tasks:
     inputs:
       - "**/*"
       - "/gate.json"
+      - "/.github/workflows/audit.yml"
       - "/.github/workflows/ci.yml"
     # template:begin self-test
     # The template's own tests run scripts/init.ts on copies of the template; init removes them.
