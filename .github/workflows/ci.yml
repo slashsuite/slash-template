@@ -58,7 +58,7 @@ jobs:
       - run: bun install --frozen-lockfile
       # template:begin rust
       # Advisories, licences, bans and sources for the crates (deny.toml).
-      - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
           tool: cargo-deny
       - run: cargo deny --locked check
@@ -241,7 +241,7 @@ jobs:
         if: contains(matrix.engines, 'rust')
         run: rustup toolchain install
       # cargo-deny-action runs in a container that cannot see the product beside the checkout.
-      - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         if: contains(matrix.engines, 'rust')
         with:
           tool: cargo-deny
