@@ -23,6 +23,10 @@ function checkLeftovers({ root, fail }: Check): void {
     if (existsSync(join(root, path))) fail(`${path} is still there`);
   }
   const ci = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
+  if (ci.includes("scripts/init.ts")) fail("ci.yml still has the template's self-test job");
+}
+
+function checkAudit({ root, fail }: Check): void {
   const audit = ".github/workflows/audit.yml";
   if (
     !existsSync(join(root, audit)) ||
@@ -33,7 +37,6 @@ function checkLeftovers({ root, fail }: Check): void {
     if (/\bbun\s+(?:run\s+)?audit\b/.test(readFileSync(join(root, path), "utf8")))
       fail(path + " still runs audit");
   }
-  if (ci.includes("scripts/init.ts")) fail("ci.yml still has the template's self-test job");
 }
 
 function licenceFields(root: string): { path: string; value: string | undefined }[] {
@@ -143,6 +146,7 @@ export function checkProduct(root: string, options: Options): string[] {
   const check: Check = { root, options, fail: (message) => failures.push(message) };
   for (const step of [
     checkLeftovers,
+    checkAudit,
     checkLicence,
     checkEngines,
     checkWeb,

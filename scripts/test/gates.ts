@@ -2,10 +2,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect } from "vitest";
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== "object" || Array.isArray(value))
-    throw new Error("Expected a mapping");
-  return value as Record<string, unknown>;
+  if (!isRecord(value)) throw new Error("Expected a mapping");
+  return value;
 }
 
 function commands(job: Record<string, unknown>) {
