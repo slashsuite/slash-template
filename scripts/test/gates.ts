@@ -61,7 +61,10 @@ export function checkGates(root: string) {
       expect(exitCode(job, new Map([["cargo deny --locked check", 1]]))).toBe(1);
   }
 
-  const report = workflow("audit");
+  checkReport(workflow("audit"), auditFailure);
+}
+
+function checkReport(report: Record<string, unknown>, auditFailure: Map<string, number>) {
   expect(report.on).toEqual({ schedule: [{ cron: "37 5 * * *" }], workflow_dispatch: null });
   expect(report.permissions).toEqual({ contents: "read" });
   const audit = record(record(report.jobs).audit);
