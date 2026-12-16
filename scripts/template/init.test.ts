@@ -3,6 +3,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { checkGates } from "../test/gates.ts";
 import { checkProduct } from "./check.ts";
 import { jsonField, listFiles } from "./files.ts";
 import { type Engine, type Licence, UsageError, parseOptions } from "./options.ts";
@@ -31,13 +32,11 @@ function init(dest: string, flags: string[]) {
   return Bun.spawnSync(["bun", "scripts/init.ts", ...flags], { cwd: dest });
 }
 
-// The CI init matrix runs all 12 choices with each product's gate. These three cover the
-// different shapes (npm CLI, Rust CLI with web pulling the engine in, both engines) and both licences.
-const combinations: { licence: Licence; engines: Engine[]; web: boolean }[] = [
-  { licence: "mit", engines: ["ts"], web: false },
-  { licence: "elastic", engines: ["rust"], web: true },
-  { licence: "mit", engines: ["ts", "rust"], web: true },
-];
+const combinations: { licence: Licence; engines: Engine[]; web: boolean }[] = [];
+const engineChoices: Engine[][] = [["ts"], ["rust"], ["ts", "rust"]];
+for (const licence of ["mit", "elastic"] as const)
+  for (const engines of engineChoices)
+    for (const web of [true, false]) combinations.push({ licence, engines, web });
 
 /** Every file under `dir` with its contents, to show a run changed nothing. */
 function snapshot(dir: string): Record<string, string> {
@@ -71,6 +70,7 @@ describe("init", () => {
     expect(run.stderr.toString()).toBe("");
     expect(run.exitCode).toBe(0);
     expect(checkProduct(dest, parseOptions(flags))).toEqual([]);
+    checkGates(dest);
   });
 
   it("says when --web brings in the TypeScript engine package", () => {

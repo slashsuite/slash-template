@@ -26,6 +26,19 @@ function checkLeftovers({ root, fail }: Check): void {
   if (ci.includes("scripts/init.ts")) fail("ci.yml still has the template's self-test job");
 }
 
+function checkAudit({ root, fail }: Check): void {
+  const audit = ".github/workflows/audit.yml";
+  if (
+    !existsSync(join(root, audit)) ||
+    !readFileSync(join(root, audit)).equals(readFileSync(join(import.meta.dirname, "../..", audit)))
+  )
+    fail("audit.yml must match the template verbatim");
+  for (const path of [".github/workflows/ci.yml", "gate.json"]) {
+    if (/\bbun\s+(?:run\s+)?audit\b/.test(readFileSync(join(root, path), "utf8")))
+      fail(path + " still runs audit");
+  }
+}
+
 function licenceFields(root: string): { path: string; value: string | undefined }[] {
   return listFiles(root)
     .filter((path) => path.endsWith("package.json") || path.endsWith("Cargo.toml"))
@@ -133,6 +146,7 @@ export function checkProduct(root: string, options: Options): string[] {
   const check: Check = { root, options, fail: (message) => failures.push(message) };
   for (const step of [
     checkLeftovers,
+    checkAudit,
     checkLicence,
     checkEngines,
     checkWeb,
