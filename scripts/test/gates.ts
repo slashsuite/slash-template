@@ -44,11 +44,18 @@ export function checkGates(root: string) {
   ]);
   const blocking = [gate, local];
   // template:begin self-test
+  // This helper also runs from the template against freshly generated directories.
   if (existsSync(join(root, "scripts/init.ts"))) blocking.push(record(jobs.init));
   // template:end self-test
   for (const job of blocking) {
-    for (const { run } of commands(job)) expect(run).not.toMatch(/\bbun\s+(?:run\s+)?audit\b/);
     expect(exitCode(job, auditFailure)).toBe(0);
+    for (const { run, step } of commands(job)) {
+      // A tolerated or wrapped audit still does not belong in a gate.
+      expect(run).not.toMatch(/\bbun\s+(?:run\s+)?audit\b/);
+      if (run === "bun run test") expect(step.if).toBeUndefined();
+      if (run === "cargo deny --locked check")
+        expect(step.if).toBe(job === jobs.init ? "contains(matrix.engines, 'rust')" : undefined);
+    }
     expect(exitCode(job, new Map([["bun run test", 1]]))).toBe(1);
     if (existsSync(join(root, "deny.toml")))
       expect(exitCode(job, new Map([["cargo deny --locked check", 1]]))).toBe(1);

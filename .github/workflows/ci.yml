@@ -15,7 +15,6 @@ on:
   pull_request:
   push:
     branches: [main]
-  # Run the gate and app checks daily on main.
   schedule:
     - cron: "17 5 * * *"
   workflow_dispatch:
@@ -177,7 +176,6 @@ jobs:
   # the log.
   init:
     name: init (${{ matrix.licence }}, ${{ matrix.engines }}, web ${{ matrix.web }})
-    # Skip the template matrix on the daily run.
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 30
