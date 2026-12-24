@@ -36,12 +36,12 @@ bun run build
 
 ## Add a domain
 
-Name the capability first, for example `domains/orders/`. Give each part its own
-project ID, such as `orders-engine`. Keep rules in the domain's engine. Create only
-the parts you need. Use the greetings domain as a working example.
+Run `bun scripts/new-domain.ts orders` from the root. Use lowercase letters and
+digits with single hyphens between words. The command creates the engine and its
+test, registers `orders-engine`, then runs `bun install`. Commit bun.lock and
+update the map and tables it prints. Replace the sample export and test with
+the domain rules. Add other parts manually only when needed.
 
-- For TypeScript rules use `domains/orders/engine`. Follow the package steps
-  below, using `../../../` for paths back to the root.
 <!-- template:begin web -->
 - Add request handlers in `domains/orders/api` and pages in `domains/orders/ui`.
   Use the TypeScript package steps with `../../../` for paths back to the root.
@@ -51,6 +51,14 @@ the parts you need. Use the greetings domain as a working example.
   to regenerate `apps/web/src/routeTree.gen.ts` and commit it with the routes.
   The app's `styles.css` already scans domain UI sources.
 <!-- template:end web -->
+
+## Check dependency direction
+
+Run `bunx moon run scripts:lint` to check every registered project's manifest
+and source imports. Shared packages cannot use domains or apps. Domains cannot
+use apps. Engines can use other engines but cannot use domain APIs or UIs.
+Keep scripts out of runtime imports. Use workspace package exports to cross
+project boundaries. Relative imports must stay inside their project.
 
 ## Register each project
 
@@ -89,7 +97,7 @@ Record boundary changes and choices that constrain future work in
    then scripts/check-slop.ts) with package paths and `runFromWorkspaceRoot: true`
    under each task's options. Define build locally if the package emits artifacts.
    Copy the typecheck and lint tasks from `scripts/moon.yml`, replacing the
-   tsconfig path and both lint targets. Keep the check-slop script path unchanged.
+   tsconfig path and both lint targets. Keep the check-slop script path unchanged. Omit check-dependencies and its cache override.
    Leave out the scripts project's test override.
 4. Run `bun install` and commit bun.lock. Run the project's typecheck, lint, test
    and any build through moon, then the full gate.

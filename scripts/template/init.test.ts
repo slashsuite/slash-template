@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -83,4 +83,18 @@ describe("parseOptions", () => {
       "pick a name of your own",
     );
   });
+});
+
+it("refuses invalid names and directory, package or moon collisions without edits", () => {
+  const root = copyTemplate();
+  mkdirSync(join(root, "domains/taken"));
+  const workspace = join(root, ".moon/workspace.yml");
+  const text = readFileSync(workspace, "utf8").replace("  cli:", "  occupied-engine:");
+  writeFileSync(workspace, text);
+  const before = snapshot(root);
+  for (const name of ["../bad", "Upper", "bad_name", "", "taken", "greetings-api", "occupied"]) {
+    const result = Bun.spawnSync(["bun", "scripts/new-domain.ts", name], { cwd: root });
+    expect(result.exitCode).toBe(1);
+    expect(snapshot(root)).toEqual(before);
+  }
 });
