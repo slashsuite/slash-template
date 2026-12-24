@@ -8,6 +8,7 @@ function fixture() {
   const root = mkdtempSync(join(tmpdir(), "edges-"));
   const projects = {
     lib: "packages/lib",
+    native: "apps/native",
     app: "apps/tool",
     one: "domains/one/engine",
     two: "domains/two/engine",
@@ -19,7 +20,7 @@ function fixture() {
   writeFileSync(join(root, ".moon/workspace.yml"), JSON.stringify({ projects }));
   for (const [name, path] of Object.entries(projects)) {
     mkdirSync(join(root, path, "src"), { recursive: true });
-    if (name !== "scripts")
+    if (name !== "scripts" && name !== "native")
       writeFileSync(join(root, path, "package.json"), JSON.stringify({ name }));
   }
   return root;
@@ -28,6 +29,7 @@ function fixture() {
 it.each([
   ["packages/lib", 'import type { X } from "one";', "one"],
   ["packages/lib", 'export * from "app";', "app"],
+  ["packages/lib", 'import "native";', "native"],
   ["domains/one/engine", 'export {x} from "app/sub";', "app/sub"],
   ["domains/one/engine", 'import("api");', "api"],
   ["domains/one/engine", 'type X = import("ui").X;', "ui"],

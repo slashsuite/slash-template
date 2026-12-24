@@ -96,6 +96,11 @@ it("refuses invalid names and directory, package or moon collisions without edit
   for (const name of ["../bad", "Upper", "bad_name", "", "taken", "greetings-api", "occupied"]) {
     const result = Bun.spawnSync(["bun", "scripts/new-domain.ts", name], { cwd: root });
     expect(result.exitCode).toBe(1);
+    expect(result.stderr.toString()).toContain(
+      ["taken", "greetings-api", "occupied"].includes(name)
+        ? "already exists"
+        : "Use lowercase letters",
+    );
     expect(snapshot(root)).toEqual(before);
     expect(listDirs(root)).toEqual(directories);
   }
