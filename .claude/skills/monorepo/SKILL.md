@@ -8,7 +8,11 @@ description: Use when adding a workspace project, running checks, or changing mo
 ## Find and run a task
 
 From the repository root, run `bun install --frozen-lockfile` on a fresh checkout.
-Use `bunx moon query projects --affected` to narrow the list. Look up the project ID
+Use `bunx moon query projects --affected` as a starting point for local edits.
+A clean checkout can return no projects, and consumers of a changed library can
+be missing. Check the project map and run the full gate before landing.
+
+Look up the project ID
 in `.moon/workspace.yml`, then read its `moon.yml` and the matching files in
 `.moon/tasks/`. Run `bunx moon run <project>:<task>`, for example
 `bunx moon run scripts:test`. Append `--force` to bypass the cache.
@@ -29,7 +33,7 @@ Choose a short unique ID. Add an explicit ID-to-directory entry under `projects`
 AGENTS.md and README.md and describe the dependency direction in ARCHITECTURE.md.
 Record boundary changes in [docs/decisions/](../../../docs/decisions/README.md) in the same PR.
 <!-- template:begin web -->
-The CI changes filter covers apps/ and packages/ for the web job.
+The web job already watches apps/, packages/ and shared configuration on pull requests.
 <!-- template:end web -->
 
 ### Add a TypeScript package
@@ -62,8 +66,8 @@ The CI changes filter covers apps/ and packages/ for the web job.
    workspace version, edition and rust-version. Give the package a unique name
    and set `workspace = true` under `[lints]`. Declare path dependencies in consumers.
 2. Set `tags: ["rust"]` in the crate's moon.yml. This supplies build, test, lint
-   and format-check. No CI path filter change is needed.
-3. Run `cargo generate-lockfile` at the root and review Cargo.lock for unrelated
+   and format-check.
+3. Run `cargo update --workspace` at the root and review Cargo.lock for unrelated
    updates before committing it. Run all four tasks through moon and the full gate.
 
 <!-- template:end rust -->

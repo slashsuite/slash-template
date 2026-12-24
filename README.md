@@ -41,6 +41,10 @@ init removes what you did not choose, the template's own tests and CI job, and i
 
 Follow the [monorepo skill](.claude/skills/monorepo/SKILL.md) to add, register and check an engine.
 
+For another language, pin the toolchain in `.tool-versions` and define shared tasks in
+`.moon/tasks/<language>.yml` with `inheritedBy: { tags: [<language>] }`. Give the project
+the matching tag in its `moon.yml`.
+
 ---
 <!-- template:end self-test -->
 # SlashProduct
