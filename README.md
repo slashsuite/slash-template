@@ -39,15 +39,7 @@ init removes what you did not choose, the template's own tests and CI job, and i
 
 ## Add an engine later
 
-Each engine is one moon project tagged with its language, and engines sit side by side:
-
-- **Another crate:** `cargo new --lib crates/<name>-<part>`, give it a `moon.yml` with
-  `tags: ["rust"]`, and list it under `projects` in `.moon/workspace.yml`. `.moon/tasks/rust.yml`
-  gives it `build`, `test`, `lint` and `format-check`.
-- **Another TypeScript package:** copy `packages/engine`'s `package.json`, `tsconfig.json`,
-  `vitest.config.ts` and `moon.yml` (tagged `ts`) into `packages/<part>` and list it.
-- **Another language:** add `.moon/tasks/<language>.yml` with `inheritedBy: { tags: [<language>] }`
-  and its tasks, tag the project with it, pin the toolchain in `.tool-versions`, and list it.
+Follow the [monorepo skill](.claude/skills/monorepo/SKILL.md) to add, register and check an engine.
 
 ---
 <!-- template:end self-test -->

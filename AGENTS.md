@@ -20,6 +20,14 @@ The `init` job in `ci.yml` creates a product for every choice (12 of them), chec
 locally (`scripts/template/init.test.ts`).
 
 <!-- template:end self-test -->
+## Working across projects
+
+Follow the [monorepo skill](.claude/skills/monorepo/SKILL.md) to register projects and run tasks.
+Run project checks through moon. Direct test and lint runs do not verify the gate.
+Add checks as moon tasks with accurate inputs. Keep workflow files for orchestration.
+Record architecture decisions in [docs/decisions/](docs/decisions/README.md) in the same PR.
+Update [ARCHITECTURE.md](ARCHITECTURE.md) whenever a project boundary changes.
+
 ## The gate
 
 A moon workspace (moon is pinned in the root `package.json`) on Bun workspaces.

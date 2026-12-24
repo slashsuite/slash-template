@@ -144,6 +144,13 @@ function checkGateJson(check: Check): void {
 export function checkProduct(root: string, options: Options): string[] {
   const failures: string[] = [];
   const check: Check = { root, options, fail: (message) => failures.push(message) };
+  for (const path of [
+    ".claude/skills/monorepo/SKILL.md",
+    "ARCHITECTURE.md",
+    "docs/decisions/README.md",
+  ]) {
+    expectPath(check, path, true);
+  }
   for (const step of [
     checkLeftovers,
     checkAudit,
