@@ -3,10 +3,12 @@ import { getGreeting } from "../src/index.ts";
 
 it("decodes a name from the request", async () => {
   const response = getGreeting(new Request("https://example.test/api/greetings?name=Ada+May"));
-  expect(await response.json()).toEqual({ message: "Hello, Ada May, from SlashProduct." });
+  const message = "Hello, Ada May, from SlashProduct.";
+  expect(await response.json()).toEqual({ message });
 });
 
 it("greets the world when the name is omitted", async () => {
   const response = getGreeting(new Request("https://example.test/api/greetings"));
-  expect(await response.json()).toEqual({ message: "Hello, world, from SlashProduct." });
+  const message = "Hello, world, from SlashProduct.";
+  expect(await response.json()).toEqual({ message });
 });
