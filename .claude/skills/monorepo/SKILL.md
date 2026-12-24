@@ -36,11 +36,17 @@ bun run build
 
 ## Add a domain
 
-Run `bun scripts/new-domain.ts orders` from the root. Use lowercase letters and
-digits with single hyphens between words. The command creates the engine and its
-test, registers `orders-engine`, then runs `bun install`. Commit bun.lock and
-update the map and tables it prints. Replace the sample export and test with
-the domain rules. Add other parts manually only when needed.
+Run `bun scripts/new-domain.ts <name>` from the root. Replace `<name>` with a
+domain name such as `orders`. Use lowercase letters and digits with single
+hyphens between words. The command creates the engine and its test, registers
+`<name>-engine` in `.moon/workspace.yml`, then runs `bun install`.
+
+If installation fails, fix the cause and run `bun install`. Do not rerun the
+generator. It refuses to overwrite the domain it already created.
+
+Replace the sample export and test with the domain rules and their tests.
+As the command reminds you, add `<name>-engine` to the ARCHITECTURE.md map
+and the AGENTS.md and README.md tables. Add other parts manually as needed.
 
 <!-- template:begin web -->
 - Add request handlers in `domains/orders/api` and pages in `domains/orders/ui`.
@@ -52,12 +58,18 @@ the domain rules. Add other parts manually only when needed.
   The app's `styles.css` already scans domain UI sources.
 <!-- template:end web -->
 
+Run `bunx moon run <name>-engine:typecheck <name>-engine:lint <name>-engine:test`
+with your domain name, then `bunx moon run scripts:lint`, then the full gate
+above. Once the checks pass, commit the new engine, `.moon/workspace.yml`,
+`bun.lock` and the documentation together.
+
 ## Check dependency direction
 
 Run `bunx moon run scripts:lint` to check every registered project's manifest
 and source imports. Shared packages cannot use domains or apps. Domains cannot
 use apps. Engines can use other engines but cannot use domain APIs or UIs.
-Keep scripts out of runtime imports. Use workspace package exports to cross
+No other project may import or depend on `scripts`. This includes tests,
+type-only imports and `devDependencies`. Use workspace package exports to cross
 project boundaries. Relative imports must stay inside their project.
 
 ## Register each project
@@ -97,7 +109,9 @@ Record boundary changes and choices that constrain future work in
    then scripts/check-slop.ts) with package paths and `runFromWorkspaceRoot: true`
    under each task's options. Define build locally if the package emits artifacts.
    Copy the typecheck and lint tasks from `scripts/moon.yml`, replacing the
-   tsconfig path and both lint targets. Keep the check-slop script path unchanged. Omit check-dependencies and its cache override.
+   tsconfig path and both lint targets. Keep the check-slop script path unchanged.
+   Remove `&& bun scripts/check-dependencies.ts` from the copied lint script
+   and `cache: false` from its options. Keep `runFromWorkspaceRoot: true`.
    Leave out the scripts project's test override.
 4. Run `bun install` and commit bun.lock. Run the project's typecheck, lint, test
    and any build through moon, then the full gate.
