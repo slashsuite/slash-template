@@ -10,6 +10,8 @@ name: UI review
 on:
   pull_request:
     paths:
+      - "domains/*/ui/src/**/*.tsx"
+      - "domains/*/ui/src/**/*.css"
       - "apps/web/src/**/*.tsx"
       - "apps/web/src/**/*.css"
       - "!**/*.test.tsx"
@@ -34,6 +36,8 @@ jobs:
     uses: slashsuite/uislash/.github/workflows/ui-review.yml@main
     with:
       paths: |
+        domains/*/ui/src/**/*.tsx
+        domains/*/ui/src/**/*.css
         apps/web/src/**/*.tsx
         apps/web/src/**/*.css
         !**/*.test.tsx

@@ -1,8 +1,8 @@
 /** Walking the tree: every file init may rewrite, outside what tools leave behind. */
-import { readdirSync, rmdirSync, statSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
-const SKIPPED = new Set(["node_modules", ".git", "target", "dist", ".wrangler", ".tanstack"]);
+const SKIPPED = new Set(["node_modules", ".git", "dist", ".wrangler", ".tanstack"]);
 const SKIPPED_PATHS = new Set([".moon/cache"]);
 
 function skipped(root: string, path: string, entry: string): boolean {
@@ -30,16 +30,6 @@ export function listDirs(root: string, dir = root): string[] {
     dirs.push(relative(root, path), ...listDirs(root, path));
   }
   return dirs;
-}
-
-/** Removes `dir` under `root` if nothing is left in it. */
-export function removeIfEmpty(root: string, dir: string): void {
-  const path = join(root, dir);
-  try {
-    if (readdirSync(path).length === 0) rmdirSync(path);
-  } catch (error) {
-    if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) throw error;
-  }
 }
 
 /** The value at `keys` in a JSON text, or undefined where a step is missing or not an object. */

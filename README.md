@@ -1,9 +1,9 @@
 <!-- template:begin self-test -->
 # slash-template
 
-The template for a new Slash product: a Bun and moon monorepo with one or more engines (TypeScript,
-Rust, or both side by side), an optional web app built on UISlash, and CI that passes with no
-secrets. Everything below the line is the README the product starts with.
+Start with a TypeScript greetings domain and a working command line. Add the
+optional web app to expose the domain through a page and an HTTP API.
+Everything below the line is the README the product starts with.
 
 > **Status: alpha.** A product made from it is alpha too: anything may break.
 
@@ -12,7 +12,7 @@ secrets. Everything below the line is the README the product starts with.
 ```bash
 gh repo create slashsuite/<name> --private --template slashsuite/slash-template --clone
 cd <name>
-bun scripts/init.ts --name <Name> --licence mit|elastic --engine ts|rust [--engine ...] [--web]
+bun scripts/init.ts --name <Name> --licence mit|elastic [--web]
 bun install                      # writes bun.lock for the parts you kept
 bun run typecheck && bun run lint && bun run format:check && bun run test && bun run build
 git add -A && git commit -m "chore(repo): start <name>"
@@ -21,33 +21,20 @@ git add -A && git commit -m "chore(repo): start <name>"
 - `--name`: the product's name in PascalCase (`TaskSlash`). It replaces `SlashProduct` everywhere,
   in each spelling, file and directory names included.
 - `--licence mit` writes the MIT License, `--licence elastic` the Elastic License 2.0, into
-  `LICENSE`, `NOTICE` and the `license` field of every `package.json` and `Cargo.toml`.
-- `--engine ts`: `packages/engine` (the TypeScript library) and `packages/cli` (the npm CLI, with
-  `release.yml` for npm trusted publishing).
-- `--engine rust`: a cargo workspace at the root, `crates/<name>-core` (the library) and
-  `crates/<name>` (the CLI binary). With a Rust engine the CLI is the Rust binary, so `packages/cli`
-  is left out.
-- `--engine ts --engine rust`: both side by side. The CLI is the Rust binary and `packages/engine`
-  stays as the TypeScript library the web app imports.
-- `--web`: `apps/web` (TanStack Start on Cloudflare, `@hackcove/ui-react`) and the UI review
-  workflow. It imports `packages/engine`, so `--web` with only `--engine rust` adds it.
+  `LICENSE`, `NOTICE` and the `license` field of every `package.json`.
+- `--web` adds `domains/greetings/api`, `domains/greetings/ui`, the app in `apps/web`
+  and the UI review workflow.
 
-init removes what you did not choose, the template's own tests and CI job, and itself.
+Every product keeps `domains/greetings/engine`, the npm CLI in `apps/cli` and
+`release.yml` for trusted publishing. Init removes unselected parts and itself.
 
-**A product whose CLI is the Rust binary has no release workflow yet.** Only the npm CLI
-(`--engine ts` alone) ships with `release.yml`.
+## Add a domain or package later
 
-## Add an engine later
+Follow the [monorepo skill](.claude/skills/monorepo/SKILL.md) to add, register and check a domain or package.
 
-Each engine is one moon project tagged with its language, and engines sit side by side:
-
-- **Another crate:** `cargo new --lib crates/<name>-<part>`, give it a `moon.yml` with
-  `tags: ["rust"]`, and list it under `projects` in `.moon/workspace.yml`. `.moon/tasks/rust.yml`
-  gives it `build`, `test`, `lint` and `format-check`.
-- **Another TypeScript package:** copy `packages/engine`'s `package.json`, `tsconfig.json`,
-  `vitest.config.ts` and `moon.yml` (tagged `ts`) into `packages/<part>` and list it.
-- **Another language:** add `.moon/tasks/<language>.yml` with `inheritedBy: { tags: [<language>] }`
-  and its tasks, tag the project with it, pin the toolchain in `.tool-versions`, and list it.
+For another language, pin the toolchain in `.tool-versions` and define shared tasks in
+`.moon/tasks/<language>.yml` with `inheritedBy: { tags: [<language>] }`. Give the project
+the matching tag in its `moon.yml` and register it in `.moon/workspace.yml`.
 
 ---
 <!-- template:end self-test -->
@@ -64,21 +51,19 @@ Source-available SlashProduct you can run yourself, under the Elastic License 2.
 
 ## Layout
 
+Start a feature in its own directory under `domains/`. See the [project map](ARCHITECTURE.md)
+for dependency rules and the [monorepo skill](.claude/skills/monorepo/SKILL.md) for registration.
+
 | Path | What it is |
 | --- | --- |
-<!-- template:begin engine -->
-| `packages/engine` | the engine, a TypeScript library |
-<!-- template:end engine -->
-<!-- template:begin cli -->
-| `packages/cli` | the `slashproduct` command (npm) |
-<!-- template:end cli -->
-<!-- template:begin rust -->
-| `crates/slashproduct-core` | the engine, a Rust library |
-| `crates/slashproduct` | the `slashproduct` command (the Rust binary) |
-<!-- template:end rust -->
+| `domains/greetings/engine` | greeting rules in TypeScript |
+| `apps/cli` | the `slashproduct` command (npm) |
 <!-- template:begin web -->
+| `domains/greetings/api` | greeting request handler |
+| `domains/greetings/ui` | greeting page |
 | `apps/web` | the web app: TanStack Start on Cloudflare Workers |
 <!-- template:end web -->
+| `packages/` | shared utilities independent of apps and domains |
 | `scripts` | the repo checks |
 
 ## Develop
@@ -93,12 +78,6 @@ bun run test:e2e
 <!-- template:end web -->
 ```
 
-<!-- template:begin rust -->
-The Rust crates need [rustup](https://rustup.rs): `rust-toolchain.toml` pins the toolchain, and
-`rustup toolchain install` installs it, once per machine. There is no release workflow for the
-binary yet.
-
-<!-- template:end rust -->
 <!-- template:begin web -->
 ## Visual check
 

@@ -26,7 +26,7 @@ tasks:
       - "/.github/workflows/ci.yml"
     # template:begin self-test
     # The template's own tests run scripts/init.ts on copies of the template; init removes them.
-    # Not cached: they read the whole template (docs, workflows, crates, apps), which no input
+    # Not cached: they read the whole template (docs, workflows, domains, apps), which no input
     # list here would track.
     options:
       cache: false

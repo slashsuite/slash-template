@@ -2,6 +2,7 @@
 @import "@hackcove/themes/catppuccin-mocha.css";
 /* Tailwind skips node_modules: scan the design system for the utilities its components use. */
 @source "../node_modules/@hackcove/ui-react/dist";
+@source "../../../domains/*/ui/src";
 
 /*
  * Catppuccin Mocha palette © 2021 Catppuccin, MIT license (notice in

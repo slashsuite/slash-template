@@ -15,13 +15,6 @@
       }
     },
     {
-      "name": "deny",
-      "run": "cargo deny --locked check",
-      "env": {
-        "MOON_BASE": "origin/main"
-      }
-    },
-    {
       "name": "typecheck",
       "run": "bun run typecheck",
       "env": {

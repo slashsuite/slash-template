@@ -1,7 +1,6 @@
 # Inherited by the projects tagged `ts` (every Bun project). moon has no `^default`: without the
-# javascript toolchain it does not hash the files of a project this one depends on. The apps and the
-# CLI import the engine, so each task hashes every package, and a change to the engine re-runs them
-# all. Cache correctness over granularity.
+# javascript toolchain it does not hash workspace dependencies. Hash domain and shared package
+# sources for consumers too, even when moon has no explicit dependency edge.
 $schema: "../cache/schemas/tasks.json"
 
 inheritedBy:
@@ -9,6 +8,7 @@ inheritedBy:
 
 implicitInputs:
   - "/packages/**/*"
+  - "/domains/**/*"
   # Vitest's and Playwright's globalSetup, which every test run loads.
   - "/scripts/test-tmp-scope.ts"
   # node_modules is gitignored, but a workspace package's node_modules holds symlinks that the glob

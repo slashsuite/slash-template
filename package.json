@@ -5,6 +5,9 @@
   "workspaces": {
     "packages": [
       "packages/*",
+      "domains/*/engine",
+      "domains/*/api",
+      "domains/*/ui",
       "apps/*"
     ],
     "catalog": {
@@ -14,11 +17,11 @@
   },
   "type": "module",
   "scripts": {
-    "slashproduct": "bun packages/cli/src/index.ts",
+    "slashproduct": "bun apps/cli/src/index.ts",
     "typecheck": "moon run --concurrency 3 :typecheck",
     "lint": "moon run --concurrency 3 :lint && bun scripts/check-dashes.ts && knip",
     "format": "oxfmt",
-    "format:check": "oxfmt --check && moon run --concurrency 3 :format-check",
+    "format:check": "oxfmt --check",
     "test": "moon run --concurrency 3 :test",
     "build": "moon run --concurrency 3 :build",
     "test:e2e": "moon run --concurrency 3 :test-e2e",

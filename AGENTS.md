@@ -9,39 +9,41 @@ Every part is present here, so the gate below runs on all of them. Two rules for
 
 - A file or line that belongs to one part sits inside `template:begin <part>` and
   `template:end <part>` marker lines (`#`, `//` or `<!-- -->` comments), or under that part in
-  `PART_PATHS` (`scripts/template/product.ts`). The parts are `rust`, `ts` engine (`engine`), the npm
-  CLI (`cli`), `web`, the two licences (`mit`, `elastic`) and `self-test` (the template's own tests,
+  `PART_PATHS` (`scripts/template/product.ts`). The parts are `web`, the two licences (`mit`, `elastic`) and `self-test` (the template's own tests,
   always removed). JSON has no comments, so init edits the root `package.json` scripts in code.
 - The placeholder name is `SlashProduct` (`slashproduct`, `SLASHPRODUCT`). Use it wherever the
   product's name goes; init swaps all three spellings, in paths too.
 
-The `init` job in `ci.yml` creates a product for every choice (12 of them), checks it with
+The `init` job in `ci.yml` creates a product for every choice (four of them), checks it with
 `scripts/template/assert.ts` and runs its gate. `bunx moon run scripts:test` runs the same checks
 locally (`scripts/template/init.test.ts`).
 
 <!-- template:end self-test -->
+## Working across projects
+
+Follow the [monorepo skill](.claude/skills/monorepo/SKILL.md) to register projects and run tasks.
+Run project checks through moon. Direct test and lint runs do not verify the gate.
+Add checks as moon tasks with accurate inputs. Keep workflow files for orchestration.
+Start in the owning domain. Apps compose domain exports. Shared packages must never depend on domains or apps.
+Record boundary changes and choices that constrain future work in [docs/decisions/](docs/decisions/README.md) in the same PR.
+Update [ARCHITECTURE.md](ARCHITECTURE.md) whenever a project boundary changes.
+
 ## The gate
 
 A moon workspace (moon is pinned in the root `package.json`) on Bun workspaces.
-`.moon/workspace.yml` lists the projects, `.moon/tasks/*.yml` holds what they inherit (shared inputs,
-the Vitest `test` task for the projects tagged `ts`, and the cargo tasks for the ones tagged `rust`),
-and each project has a `moon.yml`. There is no toolchain file: every task runs on the system
+`.moon/workspace.yml` lists the projects, `.moon/tasks/*.yml` holds shared inputs
+and the Vitest `test` task for projects tagged `ts`. Each project has a `moon.yml`.
+There is no toolchain file: every task runs on the system
 toolchain, so moon never downloads Bun or runs `bun install`. Keep it that way (no
 `.moon/toolchains.yml`, `pipeline.installDependencies: false`).
 
 | Project | Path | What it is |
 | --- | --- | --- |
-<!-- template:begin engine -->
-| `engine` | `packages/engine` | the engine, a TypeScript library |
-<!-- template:end engine -->
-<!-- template:begin cli -->
-| `cli` | `packages/cli` | the `slashproduct` bin: argv, stdout and exit codes, over the engine |
-<!-- template:end cli -->
-<!-- template:begin rust -->
-| `core` | `crates/slashproduct-core` | the engine, a Rust library |
-| `bin` | `crates/slashproduct` | the `slashproduct` binary, over `slashproduct-core` |
-<!-- template:end rust -->
+| `greetings-engine` | `domains/greetings/engine` | greeting rules in TypeScript |
+| `cli` | `apps/cli` | the `slashproduct` bin: argv, stdout and exit codes, calls greetings-engine |
 <!-- template:begin web -->
+| `greetings-api` | `domains/greetings/api` | greeting request handler |
+| `greetings-ui` | `domains/greetings/ui` | greeting page |
 | `web` | `apps/web` | the web app: TanStack Start on Cloudflare Workers |
 <!-- template:end web -->
 | `scripts` | `scripts` | the repo checks and their tests |
@@ -62,20 +64,10 @@ bun run build                     # moon run :build
 Run `bun run audit` to check npm advisories locally. The separate `audit.yml` workflow runs daily
 at 05:37 UTC and on manual dispatch on main. Failures appear in Actions without blocking pull requests.
 
-`gate.json` at the root lists the same steps as CI's `gate` job, in the same order, leaving out the machine setup steps the test names, and `scripts/test/gate-json.test.ts` fails when the two differ.
+`gate.json` at the root lists the same steps as CI's `gate` job, in the same order, and `scripts/test/gate-json.test.ts` fails when the two differ.
 
-<!-- template:begin rust -->
-For the crates, `lint` is `cargo clippy --all-targets -- -D warnings`, `test` is `cargo test` and
-`build` is `cargo build`, all `--locked`; `format:check` also runs `moon run :format-check`
-(`cargo fmt --check`, and `cargo fmt` fixes it). On a new machine run `rustup toolchain install`
-first: it installs the toolchain `rust-toolchain.toml` pins (the `gate` job does the same).
-Every crate inherits the `[workspace.lints]` in the root `Cargo.toml` (`[lints] workspace = true`),
-clippy's `pedantic` group included. The `gate` job also runs `cargo deny --locked check` against
-`deny.toml` (advisories, licences, bans, sources); locally, `cargo install cargo-deny --locked` once.
-
-<!-- template:end rust -->
 <!-- template:begin web -->
-The `apps` job runs when the apps or packages change: `bunx moon run web:test-e2e` (Playwright
+The `apps` job runs when apps, domains, packages or shared configuration change: `bunx moon run web:test-e2e` (Playwright
 against a local production build), then `bunx moon run web:build --force` and the deploy dry run
 (`(cd apps/web && bunx wrangler deploy --dry-run --outdir "$TMPDIR/web-dry")`, no Cloudflare
 credentials needed). First time on a machine: `(cd apps/web && bunx playwright install

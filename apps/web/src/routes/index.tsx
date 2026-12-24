@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppShell, ListLayout, Text } from "@hackcove/ui-react";
-import { greet } from "@hackcove/slashproduct-engine";
+import { AppShell } from "@hackcove/ui-react";
+import { GreetingPage } from "@hackcove/slashproduct-greetings-ui";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -9,9 +9,7 @@ export const Route = createFileRoute("/")({
 function Home() {
   return (
     <AppShell>
-      <ListLayout title="SlashProduct">
-        <Text as="span">{greet("world")}</Text>
-      </ListLayout>
+      <GreetingPage />
     </AppShell>
   );
 }
