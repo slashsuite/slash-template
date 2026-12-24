@@ -19,7 +19,8 @@ git add -A && git commit -m "chore(repo): start <name>"
 ```
 
 - `--name`: the product's name in PascalCase (`TaskSlash`). It replaces `SlashProduct` everywhere,
-  in each spelling, file and directory names included.
+  in each spelling, file and directory names included. The npm scope stays `@slashsuite`. Choose a name
+  that is free in that scope. Init rejects known published names before editing files.
 - `--licence mit` writes the MIT License, `--licence elastic` the Elastic License 2.0, into
   `LICENSE`, `NOTICE` and the `license` field of every `package.json`.
 - `--web` adds `domains/greetings/api`, `domains/greetings/ui`, the app in `apps/web`

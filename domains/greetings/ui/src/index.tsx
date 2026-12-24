@@ -1,5 +1,5 @@
-import { ListLayout, Text } from "@hackcove/ui-react";
-import { greet } from "@hackcove/slashproduct-greetings";
+import { ListLayout, Text } from "@slashsuite/ui-react";
+import { greet } from "@slashsuite/slashproduct-greetings";
 
 export function GreetingPage() {
   return (

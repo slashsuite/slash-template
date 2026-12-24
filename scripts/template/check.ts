@@ -81,7 +81,7 @@ function checkWeb(check: Check): void {
 }
 
 function checkWebDependencies(check: Check): void {
-  const engine = `@hackcove/${nameForms(check.options.name).lower}-greetings`;
+  const engine = `@slashsuite/${nameForms(check.options.name).lower}-greetings`;
   const pkg = readFileSync(join(check.root, "apps/web/package.json"), "utf8");
   for (const role of ["api", "ui"]) {
     if (jsonField(pkg, "dependencies", `${engine}-${role}`) !== "workspace:*")
@@ -101,6 +101,21 @@ export function expectedProjects(root: string, options: Options): string[] {
 }
 
 function checkWorkspace(check: Check): void {
+  const product = `@slashsuite/${nameForms(check.options.name).lower}`;
+  const packages = new Map([
+    ["apps/cli", product],
+    ["domains/greetings/engine", product + "-greetings"],
+  ]);
+  if (check.options.web) {
+    packages.set("apps/web", product + "-web");
+    packages.set("domains/greetings/api", product + "-greetings-api");
+    packages.set("domains/greetings/ui", product + "-greetings-ui");
+  }
+  for (const [path, expected] of packages) {
+    const manifest = readFileSync(join(check.root, path, "package.json"), "utf8");
+    if (jsonField(manifest, "name") !== expected) check.fail(`${path} must be named ${expected}`);
+  }
+
   const workspace: unknown = Bun.YAML.parse(
     readFileSync(join(check.root, ".moon/workspace.yml"), "utf8"),
   );

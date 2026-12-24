@@ -1,5 +1,5 @@
 {
-  "name": "@hackcove/slashproduct",
+  "name": "@slashsuite/slashproduct",
   "version": "0.1.0",
   "description": "The SlashProduct command line.",
   "license": "MIT",
@@ -24,7 +24,7 @@
     "prepack": "cp ../../LICENSE ../../NOTICE . && bun build src/index.ts --outfile dist/index.js --target bun"
   },
   "devDependencies": {
-    "@hackcove/slashproduct-greetings": "workspace:*",
+    "@slashsuite/slashproduct-greetings": "workspace:*",
     "@types/bun": "catalog:",
     "vitest": "catalog:"
   },

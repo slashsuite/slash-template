@@ -1,4 +1,4 @@
-import { ErrorPage, NotFound } from "@hackcove/ui-react";
+import { ErrorPage, NotFound } from "@slashsuite/ui-react";
 import {
   createRouter as createTanStackRouter,
   type ErrorComponentProps,

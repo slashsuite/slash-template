@@ -1,6 +1,6 @@
 name: Release
 
-# Publishes the `@hackcove/slashproduct` npm package (apps/cli) when a `v*` tag is pushed: the CI gate first
+# Publishes the `@slashsuite/slashproduct` npm package (apps/cli) when a `v*` tag is pushed: the CI gate first
 # (ci.yml, called as it is), then `npm publish --provenance`. There is no NPM_TOKEN anywhere: npm trusted
 # publishing (OIDC) lets this workflow publish with a short-lived token that npm checks against the
 # trusted publisher set on the package's npm settings page (repository, workflow file `release.yml`,
@@ -59,7 +59,7 @@ jobs:
           npm pack ./apps/cli --pack-destination "$work"
           cd "$work/try"
           npm init -y > /dev/null
-          npm i "$work"/hackcove-slashproduct-*.tgz
+          npm i "$work"/slashsuite-slashproduct-*.tgz
           npx slashproduct --version
           npx slashproduct greet release
       - name: Publish

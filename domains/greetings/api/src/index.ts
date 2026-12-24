@@ -1,4 +1,4 @@
-import { greet } from "@hackcove/slashproduct-greetings";
+import { greet } from "@slashsuite/slashproduct-greetings";
 
 export function getGreeting(request: Request): Response {
   const name = new URL(request.url).searchParams.get("name") ?? "world";

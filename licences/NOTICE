@@ -10,7 +10,7 @@ SlashProduct is licensed under the Elastic License 2.0; see LICENSE.
 # template:begin web
 
 The web app uses the Catppuccin Mocha colour palette through
-@hackcove/themes.
+@slashsuite/themes.
 
 Catppuccin Mocha palette: MIT
 Copyright (c) 2021 Catppuccin

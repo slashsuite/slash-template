@@ -1,5 +1,5 @@
 {
-  "name": "@slashproduct/web",
+  "name": "@slashsuite/slashproduct-web",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -13,10 +13,10 @@
     "cf-typegen": "wrangler types --strict-vars=false"
   },
   "dependencies": {
-    "@hackcove/slashproduct-greetings-api": "workspace:*",
-    "@hackcove/slashproduct-greetings-ui": "workspace:*",
-    "@hackcove/themes": "^0.3.1",
-    "@hackcove/ui-react": "^0.11.2",
+    "@slashsuite/slashproduct-greetings-api": "workspace:*",
+    "@slashsuite/slashproduct-greetings-ui": "workspace:*",
+    "@slashsuite/themes": "^0.8.0",
+    "@slashsuite/ui-react": "^0.19.2",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-router": "1.171.0",
     "@tanstack/react-start": "1.170.1",
