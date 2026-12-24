@@ -1,6 +1,5 @@
-# moon workspace. Projects are listed, not globbed, and use domain-qualified IDs, so
-# `bunx moon run scripts:lint` lints the scripts. Each engine is one project, tagged with its
-# language (`ts`, `rust`), and inherits that tag's tasks from `.moon/tasks/<tag>.yml`.
+# Register each project explicitly. Domain projects use IDs such as greetings-engine.
+# The ts tag supplies the shared Vitest task from .moon/tasks/ts.yml.
 #
 # No toolchain is declared (no .moon/toolchains.yml): every task runs on the `system` toolchain, so
 # moon runs our bun commands as they are and never downloads Bun or runs `bun install`.
@@ -13,16 +12,8 @@ projects:
   greetings-ui: "domains/greetings/ui"
   web: "apps/web"
   # template:end web
-  # template:begin cli
   cli: "apps/cli"
-  # template:end cli
-  # template:begin engine
-  greetings-ts: "domains/greetings/engine/ts"
-  # template:end engine
-  # template:begin rust
-  greetings-rust: "domains/greetings/engine/rust"
-  bin: "crates/slashproduct"
-  # template:end rust
+  greetings-engine: "domains/greetings/engine"
   scripts: "scripts"
 
 vcs:

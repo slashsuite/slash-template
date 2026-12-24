@@ -20,16 +20,10 @@ Look up the project ID in `.moon/workspace.yml`, then read its `moon.yml` and th
 Use moon for verification, even for one test suite or lint pass. Run the full
 [gate](../../../AGENTS.md) before opening a PR. The root scripts include check-dashes,
 knip and the oxfmt format check outside moon. The workflow check runs separately.
-<!-- template:begin rust -->
-Cargo deny also runs outside moon.
-<!-- template:end rust -->
 
 ```bash
 bun scripts/check-workflows.ts .github/workflows/*.yml
 bun install --frozen-lockfile
-# template:begin rust
-cargo deny --locked check
-# template:end rust
 bun run typecheck
 bun run lint
 bun run format:check
@@ -40,15 +34,11 @@ bun run build
 ## Add a domain
 
 Name the capability first, for example `domains/orders/`. Give each part its own
-project ID, such as `orders-ts`. Keep rules in the domain's engine. Create only
+project ID, such as `orders-engine`. Keep rules in the domain's engine. Create only
 the parts you need. Use the greetings domain as a working example.
 
-- For TypeScript rules use `domains/orders/engine/ts`. Follow the package steps
-  below, using `../../../../` for paths back to the root.
-<!-- template:begin rust -->
-- For Rust rules use `domains/orders/engine/rust`. The Cargo workspace includes
-  this pattern. Follow the crate steps below.
-<!-- template:end rust -->
+- For TypeScript rules use `domains/orders/engine`. Follow the package steps
+  below, using `../../../` for paths back to the root.
 <!-- template:begin web -->
 - Add request handlers in `domains/orders/api` and pages in `domains/orders/ui`.
   Use the TypeScript package steps with `../../../` for paths back to the root.
@@ -63,9 +53,6 @@ the parts you need. Use the greetings domain as a working example.
 Add its ID and directory under `projects` in `.moon/workspace.yml` and create a
 `moon.yml` there. Put application entry points in `apps/`. Reserve `packages/`
 for TypeScript libraries that do not depend on any domain or app.
-<!-- template:begin rust -->
-Put shared Rust libraries and binary crates in `crates/`.
-<!-- template:end rust -->
 Update the AGENTS.md and README.md tables and the dependency map in ARCHITECTURE.md.
 Record boundary changes and choices that constrain future work in
 [docs/decisions/](../../../docs/decisions/README.md) in the same PR.
@@ -91,20 +78,6 @@ Record boundary changes and choices that constrain future work in
 4. Run `bun install` and commit bun.lock. Run the project's typecheck, lint, test
    and any build through moon, then the full gate.
 
-<!-- template:begin rust -->
-### Add a crate
-
-1. Create `crates/parser/Cargo.toml` and `src/lib.rs` inside the crate, including
-   a unit test. The root Cargo.toml already includes `crates/*`. Follow
-   `domains/greetings/engine/rust/Cargo.toml` for the licence, publish setting and
-   workspace version, edition and rust-version. Give the package a unique name
-   and set `workspace = true` under `[lints]`. Declare path dependencies in consumers.
-2. Set `tags: ["rust"]` in the crate's moon.yml. This supplies build, test, lint
-   and format-check.
-3. Run `cargo update --workspace` at the root and review Cargo.lock for unrelated
-   updates before committing it. Run all four tasks through moon and the full gate.
-
-<!-- template:end rust -->
 ## Add a check
 
 Define a task in the project's moon.yml or share it by tag in `.moon/tasks/`.
@@ -125,6 +98,6 @@ that only calls the script.
 Update `expectedProjects` in scripts/template/check.ts for the choices that keep
 the project. Put optional directories in `PART_PATHS` in scripts/template/product.ts
 and wrap conditional lines in shared files with the matching template markers.
-Run `bunx moon run scripts:test --force` to exercise all 12 init combinations.
+Run `bunx moon run scripts:test --force` to exercise all four init combinations.
 The CI init matrix also runs each generated product's gate.
 <!-- template:end self-test -->

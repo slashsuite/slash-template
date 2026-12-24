@@ -7,6 +7,6 @@ export default defineConfig({
     pool: "threads",
     environment: "node",
     include: ["test/**/*.test.ts"],
-    globalSetup: ["../../../../scripts/test-tmp-scope.ts"],
+    globalSetup: ["../../../scripts/test-tmp-scope.ts"],
   },
 });

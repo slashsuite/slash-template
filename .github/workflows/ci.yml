@@ -18,10 +18,8 @@ on:
   schedule:
     - cron: "17 5 * * *"
   workflow_dispatch:
-  # template:begin cli
   # release.yml runs this same gate before it publishes.
   workflow_call:
-  # template:end cli
 
 permissions:
   contents: read
@@ -50,19 +48,7 @@ jobs:
         with:
           bun-version-file: .tool-versions
       - run: bun scripts/check-workflows.ts .github/workflows/*.yml
-      # template:begin rust
-      # moon runs the cargo tasks in parallel, and on a fresh runner each would install the toolchain
-      # rust-toolchain.toml pins at once and collide. Install it once first.
-      - run: rustup toolchain install
-      # template:end rust
       - run: bun install --frozen-lockfile
-      # template:begin rust
-      # Advisories, licences, bans and sources for the crates (deny.toml).
-      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
-        with:
-          tool: cargo-deny
-      - run: cargo deny --locked check
-      # template:end rust
       - run: bun run typecheck
         env: &moon-remote-token
           MOON_REMOTE_TOKEN: ${{ github.event_name == 'push' && secrets.MOON_CACHE_WRITE_TOKEN || secrets.MOON_CACHE_READ_TOKEN }}
@@ -175,7 +161,7 @@ jobs:
   # check it against its flags and run its gate. The assertions fail the job; nothing is read from
   # the log.
   init:
-    name: init (${{ matrix.licence }}, ${{ matrix.engines }}, web ${{ matrix.web }})
+    name: init (${{ matrix.licence }}, web ${{ matrix.web }})
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -183,7 +169,6 @@ jobs:
       fail-fast: false
       matrix:
         licence: [mit, elastic]
-        engines: [ts, rust, ts rust]
         web: [false, true]
     # The product is made beside the checkout, so it is a repo of its own and not inside this one.
     defaults:
@@ -204,12 +189,10 @@ jobs:
         working-directory: ${{ github.workspace }}
         env:
           LICENCE: ${{ matrix.licence }}
-          ENGINES: ${{ matrix.engines }}
           WEB: ${{ matrix.web }}
         run: |
           set -euo pipefail
           flags="--name DemoSlash --licence $LICENCE"
-          for engine in $ENGINES; do flags="$flags --engine $engine"; done
           if [ "$WEB" = "true" ]; then flags="$flags --web"; fi
           echo "FLAGS=$flags" >> "$GITHUB_ENV"
           product="$GITHUB_WORKSPACE/../product"
@@ -224,7 +207,7 @@ jobs:
       - name: The placeholder, the markers and init are gone
         run: |
           set -euo pipefail
-          if grep -rni slashproduct . --exclude-dir=node_modules --exclude-dir=target --exclude-dir=.git; then
+          if grep -rni slashproduct . --exclude-dir=node_modules --exclude-dir=.git; then
             echo "the placeholder is left in the product" >&2
             exit 1
           fi
@@ -237,16 +220,6 @@ jobs:
           test ! -e licences
           if grep -n "scripts/init.ts" .github/workflows/ci.yml; then exit 1; fi
       - run: bun install
-      - name: Install the pinned Rust toolchain once, before moon runs cargo in parallel
-        if: contains(matrix.engines, 'rust')
-        run: rustup toolchain install
-      # cargo-deny-action runs in a container that cannot see the product beside the checkout.
-      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
-        if: contains(matrix.engines, 'rust')
-        with:
-          tool: cargo-deny
-      - run: cargo deny --locked check
-        if: contains(matrix.engines, 'rust')
       - name: The product matches its flags
         # shellcheck disable=SC2086
         run: bun "$GITHUB_WORKSPACE/scripts/template/assert.ts" . $FLAGS
@@ -255,16 +228,7 @@ jobs:
       - run: bun run format:check
       - run: bun run test
       - run: bun run build
-      - name: The Rust crates build, test, lint and format-check
-        if: contains(matrix.engines, 'rust')
-        run: |
-          set -euo pipefail
-          for task in build test lint format-check; do
-            bunx moon run "greetings-rust:$task" "bin:$task"
-          done
-          ./target/debug/demoslash --version | grep -Fx "demoslash 0.1.0"
       - name: The npm CLI prints its version
-        if: matrix.engines == 'ts'
         run: bun run demoslash --version | grep -Fx "demoslash 0.1.0"
       - name: Install the Playwright browser
         if: matrix.web

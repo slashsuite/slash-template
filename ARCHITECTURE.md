@@ -6,19 +6,11 @@ parts a feature needs. The first example is `domains/greetings/`.
 
 ## Greetings
 
-<!-- template:begin engine -->
-- `greetings-ts` in `engine/ts` formats a greeting without any app or network dependency.
-<!-- template:end engine -->
-<!-- template:begin rust -->
-- `greetings-rust` in `engine/rust` provides the Rust greeting function.
-  The `bin` project in `crates/slashproduct` calls it and owns terminal I/O and exit codes.
-<!-- template:end rust -->
-<!-- template:begin cli -->
-- `cli` in `apps/cli` parses arguments, calls `greetings-ts` and handles terminal I/O and exit codes.
-<!-- template:end cli -->
+- `greetings-engine` in `engine` formats a greeting without any app or network dependency.
+- `cli` in `apps/cli` parses arguments, calls `greetings-engine` and handles terminal I/O and exit codes.
 <!-- template:begin web -->
-- `greetings-api` in `api/` reads the HTTP request, calls `greetings-ts` and returns JSON.
-- `greetings-ui` in `ui/` renders the page using `greetings-ts`. It needs no HTTP round trip.
+- `greetings-api` in `api/` reads the HTTP request, calls `greetings-engine` and returns JSON.
+- `greetings-ui` in `ui/` renders the page using `greetings-engine`. It needs no HTTP round trip.
 - `web` in `apps/web` provides the shell and routes. It mounts the public UI at
   `/` and the API at `GET /api/greetings?name=Ada`. Keep server code out of the UI.
 <!-- template:end web -->

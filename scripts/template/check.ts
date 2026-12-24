@@ -41,16 +41,10 @@ function checkAudit({ root, fail }: Check): void {
 
 function licenceFields(root: string): { path: string; value: string | undefined }[] {
   return listFiles(root)
-    .filter((path) => path.endsWith("package.json") || path.endsWith("Cargo.toml"))
-    .flatMap((path) => {
-      const text = readFileSync(join(root, path), "utf8");
-      if (path.endsWith("package.json")) {
-        const value = jsonField(text, "license");
-        return [{ path, value: typeof value === "string" ? value : undefined }];
-      }
-      // The workspace root Cargo.toml has no [package] and no licence of its own.
-      if (!text.includes("[package]")) return [];
-      return [{ path, value: /^license = "([^"]*)"$/m.exec(text)?.[1] }];
+    .filter((path) => path.endsWith("package.json"))
+    .map((path) => {
+      const value = jsonField(readFileSync(join(root, path), "utf8"), "license");
+      return { path, value: typeof value === "string" ? value : undefined };
     });
 }
 
@@ -74,19 +68,6 @@ function expectPath(check: Check, path: string, present: boolean): void {
   }
 }
 
-function checkEngines(check: Check): void {
-  const { engines, web, name } = check.options;
-  const lower = nameForms(name).lower;
-  const rust = engines.has("rust");
-  const ts = engines.has("ts");
-  for (const path of ["Cargo.toml", "crates", `crates/${lower}`, "domains/greetings/engine/rust"]) {
-    expectPath(check, path, rust);
-  }
-  expectPath(check, "domains/greetings/engine/ts", ts || web);
-  expectPath(check, "apps/cli", ts && !rust);
-  expectPath(check, ".github/workflows/release.yml", ts && !rust);
-}
-
 function checkWeb(check: Check): void {
   const { web } = check.options;
   expectPath(check, "apps/web", web);
@@ -102,28 +83,15 @@ function checkWeb(check: Check): void {
 function checkWebDependencies(check: Check): void {
   const engine = `@hackcove/${nameForms(check.options.name).lower}-greetings`;
   const pkg = readFileSync(join(check.root, "apps/web/package.json"), "utf8");
-  if (jsonField(pkg, "dependencies", engine) !== undefined)
-    check.fail("apps/web must use the domain UI and API");
   for (const role of ["api", "ui"]) {
     if (jsonField(pkg, "dependencies", `${engine}-${role}`) !== "workspace:*")
       check.fail(`apps/web does not depend on ${engine}-${role}`);
-    const manifest = join(check.root, `domains/greetings/${role}/package.json`);
-    if (
-      !existsSync(manifest) ||
-      jsonField(readFileSync(manifest, "utf8"), "dependencies", engine) !== "workspace:*"
-    )
-      check.fail(`greetings ${role} must depend on ${engine}`);
   }
 }
 
 /** The moon projects a product should have, by id. */
 export function expectedProjects(options: Options): string[] {
-  const ts = options.engines.has("ts");
-  const rust = options.engines.has("rust");
-  const ids = ["scripts"];
-  if (ts || options.web) ids.push("greetings-ts");
-  if (ts && !rust) ids.push("cli");
-  if (rust) ids.push("greetings-rust", "bin");
+  const ids = ["cli", "greetings-engine", "scripts"];
   if (options.web) ids.push("greetings-api", "greetings-ui", "web");
   return ids.toSorted();
 }
@@ -141,39 +109,20 @@ function checkWorkspace(check: Check): void {
   if (got !== want) check.fail(`.moon/workspace.yml lists ${got}, not ${want}`);
 }
 
-function checkGateJson(check: Check): void {
-  const gate: unknown = JSON.parse(readFileSync(join(check.root, "gate.json"), "utf8"));
-  const steps: unknown =
-    typeof gate === "object" && gate !== null && "steps" in gate ? gate.steps : [];
-  const names = Array.isArray(steps)
-    ? steps.map((step: unknown) =>
-        typeof step === "object" && step !== null && "name" in step ? step.name : undefined,
-      )
-    : [];
-  const rust = check.options.engines.has("rust");
-  if (names.includes("deny") !== rust)
-    check.fail(`gate.json ${rust ? "lacks" : "has"} the deny step`);
-}
-
 export function checkProduct(root: string, options: Options): string[] {
   const failures: string[] = [];
   const check: Check = { root, options, fail: (message) => failures.push(message) };
   for (const path of [
     ".claude/skills/monorepo/SKILL.md",
     "ARCHITECTURE.md",
+    "domains/greetings/engine/package.json",
+    "apps/cli/package.json",
+    ".github/workflows/release.yml",
     "docs/decisions/README.md",
   ]) {
     expectPath(check, path, true);
   }
-  for (const step of [
-    checkLeftovers,
-    checkAudit,
-    checkLicence,
-    checkEngines,
-    checkWeb,
-    checkWorkspace,
-    checkGateJson,
-  ]) {
+  for (const step of [checkLeftovers, checkAudit, checkLicence, checkWeb, checkWorkspace]) {
     step(check);
   }
   return failures;

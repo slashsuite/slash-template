@@ -14,7 +14,7 @@ against someone else's deployment or data.
 
 ## What is in scope
 
-The code in this repository: the engine, the command line and, where there is one, the web app.
+The code in this repository: the domains, the command line and, where there is one, the web app.
 
 Out of scope: a deployment you configured weakly, a vulnerability in a dependency that does not
 affect SlashProduct (report it upstream), and findings that need a stolen token or a machine you

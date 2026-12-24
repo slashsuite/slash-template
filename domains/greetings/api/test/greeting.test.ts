@@ -5,3 +5,8 @@ it("decodes a name from the request", async () => {
   const response = getGreeting(new Request("https://example.test/api/greetings?name=Ada+May"));
   expect(await response.json()).toEqual({ message: "Hello, Ada May, from SlashProduct." });
 });
+
+it("greets the world when the name is omitted", async () => {
+  const response = getGreeting(new Request("https://example.test/api/greetings"));
+  expect(await response.json()).toEqual({ message: "Hello, world, from SlashProduct." });
+});

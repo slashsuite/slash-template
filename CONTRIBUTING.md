@@ -25,11 +25,6 @@ bun run test            # Vitest under Bun
 bun run build
 ```
 
-<!-- template:begin rust -->
-For the Rust crates, `lint` also runs clippy, `format:check` runs `cargo fmt --check` (`cargo fmt`
-fixes it) and `test` runs `cargo test`.
-
-<!-- template:end rust -->
 
 Lint rules are errors: fix the code, do not disable a rule.
 

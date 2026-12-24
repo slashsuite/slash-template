@@ -1,4 +1,7 @@
-import { existsSync, readFileSync } from "node:fs";
+// template:begin self-test
+import { existsSync } from "node:fs";
+// template:end self-test
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect } from "vitest";
 
@@ -34,7 +37,7 @@ export function checkGates(root: string) {
   const jobs = record(workflow("ci").jobs);
   const gate = record(jobs.gate);
   const local = record(JSON.parse(read("gate.json")));
-  const runs = commands(gate).filter(({ run }) => run !== "rustup toolchain install");
+  const runs = commands(gate);
   for (const { step } of runs) expect(step["working-directory"]).toBeUndefined();
   expect(commands(local).map((s) => s.run)).toEqual(runs.map((s) => s.run));
 
@@ -53,12 +56,8 @@ export function checkGates(root: string) {
       // A tolerated or wrapped audit still does not belong in a gate.
       expect(run).not.toMatch(/\bbun\s+(?:run\s+)?audit\b/);
       if (run === "bun run test") expect(step.if).toBeUndefined();
-      if (run === "cargo deny --locked check")
-        expect(step.if).toBe(job === jobs.init ? "contains(matrix.engines, 'rust')" : undefined);
     }
     expect(exitCode(job, new Map([["bun run test", 1]]))).toBe(1);
-    if (existsSync(join(root, "deny.toml")))
-      expect(exitCode(job, new Map([["cargo deny --locked check", 1]]))).toBe(1);
   }
 
   checkReport(workflow("audit"), auditFailure);

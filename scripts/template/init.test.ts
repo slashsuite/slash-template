@@ -1,12 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, writeFileSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { checkGates } from "../test/gates.ts";
 import { checkProduct } from "./check.ts";
 import { jsonField, listFiles } from "./files.ts";
-import { type Engine, type Licence, UsageError, parseOptions } from "./options.ts";
+import { type Licence, parseOptions } from "./options.ts";
 
 const templateRoot = join(import.meta.dirname, "..", "..");
 
@@ -32,11 +32,9 @@ function init(dest: string, flags: string[]) {
   return Bun.spawnSync(["bun", "scripts/init.ts", ...flags], { cwd: dest });
 }
 
-const combinations: { licence: Licence; engines: Engine[]; web: boolean }[] = [];
-const engineChoices: Engine[][] = [["ts"], ["rust"], ["ts", "rust"]];
+const combinations: { licence: Licence; web: boolean }[] = [];
 for (const licence of ["mit", "elastic"] as const)
-  for (const engines of engineChoices)
-    for (const web of [true, false]) combinations.push({ licence, engines, web });
+  for (const web of [true, false]) combinations.push({ licence, web });
 
 /** Every file under `dir` with its contents, to show a run changed nothing. */
 function snapshot(dir: string): Record<string, string> {
@@ -45,25 +43,9 @@ function snapshot(dir: string): Record<string, string> {
   );
 }
 
-/** The step names of a product's gate.json. */
-function gateSteps(dest: string): unknown[] {
-  const list = jsonField(readFileSync(join(dest, "gate.json"), "utf8"), "steps");
-  return Array.isArray(list)
-    ? list.map((step: unknown) =>
-        typeof step === "object" && step !== null && "name" in step ? step.name : undefined,
-      )
-    : [];
-}
-
 describe("init", () => {
-  it.each(combinations)("makes a right product for %o", ({ licence, engines, web }) => {
-    const flags = [
-      "--name",
-      "TaskSlash",
-      "--licence",
-      licence,
-      ...engines.flatMap((e) => ["--engine", e]),
-    ];
+  it.each(combinations)("makes a right product for %o", ({ licence, web }) => {
+    const flags = ["--name", "TaskSlash", "--licence", licence];
     if (web) flags.push("--web");
     const dest = copyTemplate();
     const run = init(dest, flags);
@@ -73,60 +55,18 @@ describe("init", () => {
     checkGates(dest);
   });
 
-  it("rejects a web app that bypasses the domain interfaces", () => {
+  it("keeps the CLI shortcut and drops the browser task without web", () => {
     const dest = copyTemplate();
-    const flags = ["--name", "DemoSlash", "--licence", "mit", "--engine", "ts", "--web"];
-    expect(init(dest, flags).exitCode).toBe(0);
-    writeFileSync(
-      join(dest, "apps/web/package.json"),
-      JSON.stringify({
-        license: "MIT",
-        dependencies: { "@hackcove/demoslash-greetings": "workspace:*" },
-      }),
-    );
-    expect(checkProduct(dest, parseOptions(flags))).toEqual([
-      "apps/web must use the domain UI and API",
-      "apps/web does not depend on @hackcove/demoslash-greetings-api",
-      "apps/web does not depend on @hackcove/demoslash-greetings-ui",
-    ]);
-  });
-
-  it("says when --web brings in the TypeScript engine package", () => {
-    const dest = copyTemplate();
-    const run = init(dest, [
-      "--name",
-      "TaskSlash",
-      "--licence",
-      "mit",
-      "--engine",
-      "rust",
-      "--web",
-    ]);
-    expect(run.stdout.toString()).toContain("domains/greetings/engine/ts was added as well");
-  });
-
-  it("writes the CLI shortcut for the CLI that is kept", () => {
-    const rust = copyTemplate();
-    init(rust, ["--name", "TaskSlash", "--licence", "mit", "--engine", "rust", "--engine", "ts"]);
-    const pkg = readFileSync(join(rust, "package.json"), "utf8");
-    expect(jsonField(pkg, "scripts", "taskslash")).toBe("cargo run --quiet --package taskslash --");
+    expect(init(dest, ["--name", "Acme", "--licence", "mit"]).exitCode).toBe(0);
+    const pkg = readFileSync(join(dest, "package.json"), "utf8");
+    expect(jsonField(pkg, "scripts", "acme")).toBe("bun apps/cli/src/index.ts");
     expect(jsonField(pkg, "scripts", "test:e2e")).toBeUndefined();
-  });
-
-  it("drops the deny step from gate.json without rust", () => {
-    const ts = copyTemplate();
-    init(ts, ["--name", "TaskSlash", "--licence", "mit", "--engine", "ts"]);
-    expect(gateSteps(ts)).not.toContain("deny");
-    expect(gateSteps(ts)).toContain("build");
-    const rust = copyTemplate();
-    init(rust, ["--name", "TaskSlash", "--licence", "mit", "--engine", "rust"]);
-    expect(gateSteps(rust)).toContain("deny");
   });
 
   it("refuses a usage error with exit 2 and changes nothing", () => {
     const dest = copyTemplate();
     const before = snapshot(dest);
-    const run = init(dest, ["--name", "taskslash", "--licence", "mit", "--engine", "ts"]);
+    const run = init(dest, ["--name", "taskslash", "--licence", "mit"]);
     expect(run.exitCode).toBe(2);
     expect(run.stderr.toString()).toContain("PascalCase");
     expect(snapshot(dest)).toEqual(before);
@@ -134,19 +74,13 @@ describe("init", () => {
 });
 
 describe("parseOptions", () => {
-  it("needs an engine", () => {
-    expect(() => parseOptions(["--name", "A", "--licence", "mit"])).toThrow(UsageError);
-  });
-
   it("refuses an unknown licence", () => {
-    expect(() => parseOptions(["--name", "A", "--licence", "gpl", "--engine", "ts"])).toThrow(
-      "unknown licence: gpl",
-    );
+    expect(() => parseOptions(["--name", "A", "--licence", "gpl"])).toThrow("unknown licence: gpl");
   });
 
   it("refuses the placeholder as a name", () => {
-    expect(() =>
-      parseOptions(["--name", "SlashProduct", "--licence", "mit", "--engine", "ts"]),
-    ).toThrow("pick a name of your own");
+    expect(() => parseOptions(["--name", "SlashProduct", "--licence", "mit"])).toThrow(
+      "pick a name of your own",
+    );
   });
 });

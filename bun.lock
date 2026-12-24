@@ -53,7 +53,6 @@
         "@types/react-dom": "^19.3.0",
         "@vitejs/plugin-react": "^6.3.1",
         "vite": "^8.4.2",
-        "vitest": "catalog:",
       },
     },
     "domains/greetings/api": {
@@ -67,7 +66,7 @@
         "vitest": "catalog:",
       },
     },
-    "domains/greetings/engine/ts": {
+    "domains/greetings/engine": {
       "name": "@hackcove/slashproduct-greetings",
       "version": "0.0.0",
       "devDependencies": {
@@ -217,7 +216,7 @@
 
     "@hackcove/slashproduct": ["@hackcove/slashproduct@workspace:apps/cli"],
 
-    "@hackcove/slashproduct-greetings": ["@hackcove/slashproduct-greetings@workspace:domains/greetings/engine/ts"],
+    "@hackcove/slashproduct-greetings": ["@hackcove/slashproduct-greetings@workspace:domains/greetings/engine"],
 
     "@hackcove/slashproduct-greetings-api": ["@hackcove/slashproduct-greetings-api@workspace:domains/greetings/api"],
 

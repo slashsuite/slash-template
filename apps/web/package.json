@@ -8,7 +8,6 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsr generate && tsc --noEmit",
-    "test": "bun --bun vitest run",
     "test:e2e": "playwright test",
     "deploy": "bun run build && wrangler deploy",
     "cf-typegen": "wrangler types --strict-vars=false"
@@ -36,7 +35,6 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "vite": "^8.4.2",
-    "vitest": "catalog:"
+    "vite": "^8.4.2"
   }
 }

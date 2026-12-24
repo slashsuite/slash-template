@@ -2,6 +2,11 @@ $schema: "../../.moon/cache/schemas/project.json"
 
 tags: ["ts"]
 
+# The domain packages own unit tests. The app tests the assembled routes in Playwright.
+workspace:
+  inheritedTasks:
+    exclude: ["test"]
+
 # Their tools (tsr, vite, playwright) live in the app's own node_modules/.bin, which moon does not
 # put on PATH, so `bun run` finds them from the app's directory.
 tasks:

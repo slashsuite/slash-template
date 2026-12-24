@@ -5,7 +5,7 @@
   "workspaces": {
     "packages": [
       "packages/*",
-      "domains/*/engine/ts",
+      "domains/*/engine",
       "domains/*/api",
       "domains/*/ui",
       "apps/*"
@@ -21,7 +21,7 @@
     "typecheck": "moon run --concurrency 3 :typecheck",
     "lint": "moon run --concurrency 3 :lint && bun scripts/check-dashes.ts && knip",
     "format": "oxfmt",
-    "format:check": "oxfmt --check && moon run --concurrency 3 :format-check",
+    "format:check": "oxfmt --check",
     "test": "moon run --concurrency 3 :test",
     "build": "moon run --concurrency 3 :build",
     "test:e2e": "moon run --concurrency 3 :test-e2e",
