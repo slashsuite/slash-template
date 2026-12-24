@@ -1,4 +1,4 @@
-import { getGreeting } from "@hackcove/slashproduct-greetings-api";
+import { getGreeting } from "@slashsuite/slashproduct-greetings-api";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/api/greetings")({

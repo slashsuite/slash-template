@@ -1,5 +1,5 @@
 {
-  "name": "@hackcove/slashproduct-greetings-api",
+  "name": "@slashsuite/slashproduct-greetings-api",
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
@@ -8,7 +8,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@hackcove/slashproduct-greetings": "workspace:*"
+    "@slashsuite/slashproduct-greetings": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

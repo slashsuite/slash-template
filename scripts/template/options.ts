@@ -37,6 +37,10 @@ function parseName(value: string | undefined): string {
   if (!NAME.test(value))
     throw new UsageError(`--name must be PascalCase letters and digits: ${value}`);
   if (value.toLowerCase() === PLACEHOLDER.lower) throw new UsageError("pick a name of your own");
+  // Published @slashsuite names without hyphens can collide with the CLI package.
+  const lower = value.toLowerCase();
+  if (["themes", "pixelslash", "toggleslash"].includes(lower))
+    throw new UsageError(`@slashsuite/${lower} already exists. Choose another product name.`);
   return value;
 }
 

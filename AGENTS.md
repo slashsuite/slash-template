@@ -122,7 +122,7 @@ How an agent proves the product works the way a user does. Fill this in as the p
    lint bans it outside `scripts/`).
 3. **A secret is read from the environment, never from the tree.**
 <!-- template:begin web -->
-4. **UI is composed from `@hackcove/ui-react`.** A custom style or component is a flag, not a fix; a
+4. **UI is composed from `@slashsuite/ui-react`.** A custom style or component is a flag, not a fix; a
    reusable gap is filed against the UISlash repo. Keep the Catppuccin credit comment in each
    `styles.css`.
 <!-- template:end web -->

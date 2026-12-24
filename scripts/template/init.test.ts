@@ -74,6 +74,12 @@ describe("init", () => {
 });
 
 describe("parseOptions", () => {
+  it("rejects published package names regardless of case", () => {
+    expect(() => parseOptions(["--name", "THEMES", "--licence", "mit"])).toThrow(
+      "@slashsuite/themes already exists",
+    );
+  });
+
   it("refuses an unknown licence", () => {
     expect(() => parseOptions(["--name", "A", "--licence", "gpl"])).toThrow("unknown licence: gpl");
   });

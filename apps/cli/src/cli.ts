@@ -1,4 +1,4 @@
-import { greet } from "@hackcove/slashproduct-greetings";
+import { greet } from "@slashsuite/slashproduct-greetings";
 import pkg from "../package.json" with { type: "json" };
 
 const USAGE = `usage:
