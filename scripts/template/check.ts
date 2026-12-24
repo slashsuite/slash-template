@@ -90,8 +90,12 @@ function checkWebDependencies(check: Check): void {
 }
 
 /** The moon projects a product should have, by id. */
-export function expectedProjects(options: Options): string[] {
+export function expectedProjects(root: string, options: Options): string[] {
   const ids = ["cli", "greetings-engine", "scripts"];
+  for (const path of new Bun.Glob("domains/*/*/moon.yml").scanSync({ cwd: root })) {
+    const [, name, role] = path.split("/");
+    if (name !== "greetings") ids.push(name + "-" + role);
+  }
   if (options.web) ids.push("greetings-api", "greetings-ui", "web");
   return ids.toSorted();
 }
@@ -105,7 +109,7 @@ function checkWorkspace(check: Check): void {
       ? Object.keys(workspace.projects ?? {})
       : [];
   const got = projects.toSorted().join(", ");
-  const want = expectedProjects(check.options).join(", ");
+  const want = expectedProjects(check.root, check.options).join(", ");
   if (got !== want) check.fail(`.moon/workspace.yml lists ${got}, not ${want}`);
 }
 

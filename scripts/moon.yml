@@ -14,8 +14,9 @@ tasks:
     options:
       runFromWorkspaceRoot: true
   lint:
-    script: "oxlint --type-aware --deny-warnings scripts && bun scripts/check-slop.ts scripts"
+    script: "oxlint --type-aware --deny-warnings scripts && bun scripts/check-slop.ts scripts && bun scripts/check-dependencies.ts"
     options:
+      cache: false
       runFromWorkspaceRoot: true
   test:
     command: "bun --bun vitest run"

@@ -23,7 +23,7 @@ const ids =
   Array.isArray(listed.projects)
     ? listed.projects.map((project: { id?: unknown }) => String(project.id)).toSorted()
     : [];
-const want = expectedProjects(options);
+const want = expectedProjects(root, options);
 if (ids.join(", ") !== want.join(", ")) {
   failures.push(`moon query projects lists ${ids.join(", ")}, not ${want.join(", ")}`);
 }
