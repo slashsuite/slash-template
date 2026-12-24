@@ -1,9 +1,9 @@
 <!-- template:begin self-test -->
 # slash-template
 
-The template for a new Slash product: a Bun and moon monorepo with one or more engines (TypeScript,
-Rust, or both side by side), an optional web app built on UISlash, and CI that passes with no
-secrets. Everything below the line is the README the product starts with.
+Start with a working greetings domain. Choose TypeScript, Rust or both for its
+rules. Add the optional web app to expose the domain through a page and an HTTP
+API. Everything below the line is the README the product starts with.
 
 > **Status: alpha.** A product made from it is alpha too: anything may break.
 
@@ -22,28 +22,25 @@ git add -A && git commit -m "chore(repo): start <name>"
   in each spelling, file and directory names included.
 - `--licence mit` writes the MIT License, `--licence elastic` the Elastic License 2.0, into
   `LICENSE`, `NOTICE` and the `license` field of every `package.json` and `Cargo.toml`.
-- `--engine ts`: `packages/engine` (the TypeScript library) and `packages/cli` (the npm CLI, with
-  `release.yml` for npm trusted publishing).
-- `--engine rust`: a cargo workspace at the root, `crates/<name>-core` (the library) and
-  `crates/<name>` (the CLI binary). With a Rust engine the CLI is the Rust binary, so `packages/cli`
-  is left out.
-- `--engine ts --engine rust`: both side by side. The CLI is the Rust binary and `packages/engine`
-  stays as the TypeScript library the web app imports.
-- `--web`: `apps/web` (TanStack Start on Cloudflare, `@hackcove/ui-react`) and the UI review
-  workflow. It imports `packages/engine`, so `--web` with only `--engine rust` adds it.
+- `--engine ts` adds `domains/greetings/engine/ts` and the npm CLI in `apps/cli`.
+- `--engine rust` adds `domains/greetings/engine/rust` and the binary in `crates/<name>`.
+- Select both to keep both libraries and use the Rust binary as the CLI.
+- `--web` adds `domains/greetings/api`, `domains/greetings/ui`, the app in `apps/web`
+  and the UI review workflow. Both domain interfaces use the TypeScript library,
+  so a Rust product with web also keeps that library.
 
 init removes what you did not choose, the template's own tests and CI job, and itself.
 
 **A product whose CLI is the Rust binary has no release workflow yet.** Only the npm CLI
 (`--engine ts` alone) ships with `release.yml`.
 
-## Add an engine later
+## Add a package or crate later
 
-Follow the [monorepo skill](.claude/skills/monorepo/SKILL.md) to add, register and check an engine.
+Follow the [monorepo skill](.claude/skills/monorepo/SKILL.md) to add, register and check a package or crate.
 
 For another language, pin the toolchain in `.tool-versions` and define shared tasks in
 `.moon/tasks/<language>.yml` with `inheritedBy: { tags: [<language>] }`. Give the project
-the matching tag in its `moon.yml`.
+the matching tag in its `moon.yml` and register it in `.moon/workspace.yml`.
 
 ---
 <!-- template:end self-test -->
@@ -60,21 +57,27 @@ Source-available SlashProduct you can run yourself, under the Elastic License 2.
 
 ## Layout
 
+Start a feature in its own directory under `domains/`. See the [project map](ARCHITECTURE.md)
+for dependency rules and the [monorepo skill](.claude/skills/monorepo/SKILL.md) for registration.
+
 | Path | What it is |
 | --- | --- |
 <!-- template:begin engine -->
-| `packages/engine` | the engine, a TypeScript library |
+| `domains/greetings/engine/ts` | greeting rules in TypeScript |
 <!-- template:end engine -->
 <!-- template:begin cli -->
-| `packages/cli` | the `slashproduct` command (npm) |
+| `apps/cli` | the `slashproduct` command (npm) |
 <!-- template:end cli -->
 <!-- template:begin rust -->
-| `crates/slashproduct-core` | the engine, a Rust library |
+| `domains/greetings/engine/rust` | greeting rules in Rust |
 | `crates/slashproduct` | the `slashproduct` command (the Rust binary) |
 <!-- template:end rust -->
 <!-- template:begin web -->
+| `domains/greetings/api` | greeting request handler |
+| `domains/greetings/ui` | greeting page |
 | `apps/web` | the web app: TanStack Start on Cloudflare Workers |
 <!-- template:end web -->
+| `packages/` | shared utilities independent of apps and domains |
 | `scripts` | the repo checks |
 
 ## Develop

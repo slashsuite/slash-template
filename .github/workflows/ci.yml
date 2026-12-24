@@ -95,9 +95,9 @@ jobs:
             echo "apps=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # The apps and packages (what they import), plus what decides how they install and run.
+          # The apps, domains and packages (what they import), plus what decides how they install and run.
           if git diff --name-only "origin/$BASE_REF...HEAD" \
-            | grep -qE '^(apps/|packages/|\.moon/|package\.json$|bun\.lock$|bunfig\.toml$|\.node-version$|\.tool-versions$|tsconfig\.base\.json$|scripts/test-tmp-scope\.ts$|\.github/workflows/ci\.yml$)'; then
+            | grep -qE '^(apps/|domains/|packages/|\.moon/|package\.json$|bun\.lock$|bunfig\.toml$|\.node-version$|\.tool-versions$|tsconfig\.base\.json$|scripts/test-tmp-scope\.ts$|\.github/workflows/ci\.yml$)'; then
             echo "apps=true" >> "$GITHUB_OUTPUT"
           else
             echo "apps=false" >> "$GITHUB_OUTPUT"
@@ -260,7 +260,7 @@ jobs:
         run: |
           set -euo pipefail
           for task in build test lint format-check; do
-            bunx moon run "core:$task" "bin:$task"
+            bunx moon run "greetings-rust:$task" "bin:$task"
           done
           ./target/debug/demoslash --version | grep -Fx "demoslash 0.1.0"
       - name: The npm CLI prints its version

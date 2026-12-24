@@ -1,11 +1,14 @@
 {
-  "name": "@hackcove/slashproduct-engine",
+  "name": "@hackcove/slashproduct-greetings-api",
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@hackcove/slashproduct-greetings": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

@@ -1,22 +1,37 @@
-# SlashProduct project boundaries
+# SlashProduct project map
 
-Keep product rules in libraries. Entry points translate external input into library
-calls and present the result. Libraries must work without their callers.
+Start with the business capability. Each directory under `domains/` owns one
+capability, including its rules and the interfaces that expose them. Add only the
+parts a feature needs. The first example is `domains/greetings/`.
+
+## Greetings
 
 <!-- template:begin engine -->
-- `engine` (`packages/engine`) exposes the TypeScript API through its package exports.
+- `greetings-ts` in `engine/ts` formats a greeting without any app or network dependency.
 <!-- template:end engine -->
+<!-- template:begin rust -->
+- `greetings-rust` in `engine/rust` provides the Rust greeting function.
+  The `bin` project in `crates/slashproduct` calls it and owns terminal I/O and exit codes.
+<!-- template:end rust -->
 <!-- template:begin cli -->
-- `cli` (`packages/cli`) calls `engine` and owns argument parsing, terminal output and exit codes.
+- `cli` in `apps/cli` parses arguments, calls `greetings-ts` and handles terminal I/O and exit codes.
 <!-- template:end cli -->
 <!-- template:begin web -->
-- `web` (`apps/web`) consumes `engine` through its public API and owns routes and rendering.
+- `greetings-api` in `api/` reads the HTTP request, calls `greetings-ts` and returns JSON.
+- `greetings-ui` in `ui/` renders the page using `greetings-ts`. It needs no HTTP round trip.
+- `web` in `apps/web` provides the shell and routes. It mounts the public UI at
+  `/` and the API at `GET /api/greetings?name=Ada`. Keep server code out of the UI.
 <!-- template:end web -->
-<!-- template:begin rust -->
-- `core` (`crates/slashproduct-core`) exposes the Rust library API.
-- `bin` (`crates/slashproduct`) calls `core` and owns arguments, terminal output and exit codes.
-<!-- template:end rust -->
-- `scripts` (`scripts/`) owns repository checks and test setup. Keep it out of runtime imports.
 
-When a dependency direction or responsibility changes, update this map and add a
-[decision record](docs/decisions/README.md) in the same PR.
+## Dependency rules
+
+Apps compose domains through public exports. Put new rules in the owning domain
+and keep its engine independent of transport, storage and presentation. A domain
+must work without importing an app. Use `packages/` for code that can be reused
+without knowing any domain. A shared package may depend on other shared packages
+but must never import a domain or app, even indirectly.
+
+The `scripts` project owns repository checks and test setup. Keep it out of runtime imports.
+Update this map when responsibilities or dependencies change. Record boundary
+changes and decisions that constrain future work in [docs/decisions/](docs/decisions/README.md)
+in the same PR.

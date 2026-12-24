@@ -14,7 +14,8 @@
     "cf-typegen": "wrangler types --strict-vars=false"
   },
   "dependencies": {
-    "@hackcove/slashproduct-engine": "workspace:*",
+    "@hackcove/slashproduct-greetings-api": "workspace:*",
+    "@hackcove/slashproduct-greetings-ui": "workspace:*",
     "@hackcove/themes": "^0.3.1",
     "@hackcove/ui-react": "^0.11.2",
     "@tailwindcss/vite": "^4.3.5",

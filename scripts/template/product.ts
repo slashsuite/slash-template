@@ -18,11 +18,17 @@ export const PART_PATHS: Record<string, string[]> = {
     "deny.toml",
     "rust-toolchain.toml",
     "crates",
+    "domains/greetings/engine/rust",
     ".moon/tasks/rust.yml",
   ],
-  cli: ["packages/cli", ".github/workflows/release.yml"],
-  engine: ["packages/engine"],
-  web: ["apps/web", ".github/workflows/ui-review.yml"],
+  cli: ["apps/cli", ".github/workflows/release.yml"],
+  engine: ["domains/greetings/engine/ts"],
+  web: [
+    "apps/web",
+    "domains/greetings/api",
+    "domains/greetings/ui",
+    ".github/workflows/ui-review.yml",
+  ],
   "self-test": ["scripts/init.ts", "scripts/template", "licences"],
 };
 
@@ -134,18 +140,17 @@ function describe(options: Options, kept: ReadonlySet<string>): string[] {
   const lines = [
     `${options.name}, under the ${options.licence === "mit" ? "MIT License" : "Elastic License 2.0"}.`,
   ];
-  if (kept.has("rust"))
-    lines.push("rust: a cargo workspace in crates/, and the CLI is the Rust binary.");
+  if (kept.has("rust")) lines.push("rust: domains/greetings/engine/rust and the CLI in crates/.");
   if (kept.has("cli"))
-    lines.push("ts: packages/engine and the npm CLI in packages/cli, with release.yml.");
+    lines.push("ts: domains/greetings/engine/ts and the npm CLI in apps/cli, with release.yml.");
   if (kept.has("engine") && !kept.has("cli"))
-    lines.push("ts: packages/engine, the TypeScript library.");
+    lines.push("ts: domains/greetings/engine/ts, the TypeScript library.");
   if (options.web && !options.engines.has("ts")) {
     lines.push(
-      "--web imports the TypeScript engine package, so packages/engine was added as well.",
+      "The greetings UI and API use TypeScript, so domains/greetings/engine/ts was added as well.",
     );
   }
-  if (kept.has("web")) lines.push("web: apps/web, with the UI review workflow.");
+  if (kept.has("web")) lines.push("web: apps/web mounts the greetings UI and API.");
   lines.push("Next: bun install, then the gate (AGENTS.md), then commit.");
   return lines;
 }

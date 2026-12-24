@@ -3,10 +3,10 @@ node_modules/
 
 # template:begin cli
 # the npm package's build output
-packages/cli/dist/
-packages/cli/LICENSE
-packages/cli/NOTICE
-packages/cli/*.tgz
+apps/cli/dist/
+apps/cli/LICENSE
+apps/cli/NOTICE
+apps/cli/*.tgz
 
 # template:end cli
 # template:begin rust

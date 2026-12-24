@@ -6,9 +6,9 @@ version = 4
 name = "slashproduct"
 version = "0.1.0"
 dependencies = [
- "slashproduct-core",
+ "slashproduct-greetings",
 ]
 
 [[package]]
-name = "slashproduct-core"
+name = "slashproduct-greetings"
 version = "0.1.0"

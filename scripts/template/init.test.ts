@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
+import { cpSync, writeFileSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -73,6 +73,24 @@ describe("init", () => {
     checkGates(dest);
   });
 
+  it("rejects a web app that bypasses the domain interfaces", () => {
+    const dest = copyTemplate();
+    const flags = ["--name", "DemoSlash", "--licence", "mit", "--engine", "ts", "--web"];
+    expect(init(dest, flags).exitCode).toBe(0);
+    writeFileSync(
+      join(dest, "apps/web/package.json"),
+      JSON.stringify({
+        license: "MIT",
+        dependencies: { "@hackcove/demoslash-greetings": "workspace:*" },
+      }),
+    );
+    expect(checkProduct(dest, parseOptions(flags))).toEqual([
+      "apps/web must use the domain UI and API",
+      "apps/web does not depend on @hackcove/demoslash-greetings-api",
+      "apps/web does not depend on @hackcove/demoslash-greetings-ui",
+    ]);
+  });
+
   it("says when --web brings in the TypeScript engine package", () => {
     const dest = copyTemplate();
     const run = init(dest, [
@@ -84,7 +102,7 @@ describe("init", () => {
       "rust",
       "--web",
     ]);
-    expect(run.stdout.toString()).toContain("packages/engine was added as well");
+    expect(run.stdout.toString()).toContain("domains/greetings/engine/ts was added as well");
   });
 
   it("writes the CLI shortcut for the CLI that is kept", () => {

@@ -1,5 +1,5 @@
 [package]
-name = "slashproduct-core"
+name = "slashproduct-greetings"
 description = "The SlashProduct engine."
 license = "MIT"
 publish = false

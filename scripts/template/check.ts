@@ -79,27 +79,41 @@ function checkEngines(check: Check): void {
   const lower = nameForms(name).lower;
   const rust = engines.has("rust");
   const ts = engines.has("ts");
-  for (const path of ["Cargo.toml", "crates", `crates/${lower}`, `crates/${lower}-core`]) {
+  for (const path of ["Cargo.toml", "crates", `crates/${lower}`, "domains/greetings/engine/rust"]) {
     expectPath(check, path, rust);
   }
-  expectPath(check, "packages/engine", ts || web);
-  expectPath(check, "packages/cli", ts && !rust);
+  expectPath(check, "domains/greetings/engine/ts", ts || web);
+  expectPath(check, "apps/cli", ts && !rust);
   expectPath(check, ".github/workflows/release.yml", ts && !rust);
 }
 
 function checkWeb(check: Check): void {
   const { web } = check.options;
   expectPath(check, "apps/web", web);
+  for (const role of ["api", "ui"]) expectPath(check, `domains/greetings/${role}`, web);
   expectPath(check, ".github/workflows/ui-review.yml", web);
   const ci = readFileSync(join(check.root, ".github/workflows/ci.yml"), "utf8");
   if (web !== ci.includes("bunx pixelslash upload"))
     check.fail(`ci.yml ${web ? "lacks" : "has"} the PixelSlash upload step`);
   if (!web && ci.toLowerCase().includes("pixelslash")) check.fail("ci.yml mentions PixelSlash");
-  if (!web) return;
-  const engine = `@hackcove/${nameForms(check.options.name).lower}-engine`;
+  if (web) checkWebDependencies(check);
+}
+
+function checkWebDependencies(check: Check): void {
+  const engine = `@hackcove/${nameForms(check.options.name).lower}-greetings`;
   const pkg = readFileSync(join(check.root, "apps/web/package.json"), "utf8");
-  if (jsonField(pkg, "dependencies", engine) !== "workspace:*")
-    check.fail(`apps/web does not depend on ${engine}`);
+  if (jsonField(pkg, "dependencies", engine) !== undefined)
+    check.fail("apps/web must use the domain UI and API");
+  for (const role of ["api", "ui"]) {
+    if (jsonField(pkg, "dependencies", `${engine}-${role}`) !== "workspace:*")
+      check.fail(`apps/web does not depend on ${engine}-${role}`);
+    const manifest = join(check.root, `domains/greetings/${role}/package.json`);
+    if (
+      !existsSync(manifest) ||
+      jsonField(readFileSync(manifest, "utf8"), "dependencies", engine) !== "workspace:*"
+    )
+      check.fail(`greetings ${role} must depend on ${engine}`);
+  }
 }
 
 /** The moon projects a product should have, by id. */
@@ -107,10 +121,10 @@ export function expectedProjects(options: Options): string[] {
   const ts = options.engines.has("ts");
   const rust = options.engines.has("rust");
   const ids = ["scripts"];
-  if (ts || options.web) ids.push("engine");
+  if (ts || options.web) ids.push("greetings-ts");
   if (ts && !rust) ids.push("cli");
-  if (rust) ids.push("core", "bin");
-  if (options.web) ids.push("web");
+  if (rust) ids.push("greetings-rust", "bin");
+  if (options.web) ids.push("greetings-api", "greetings-ui", "web");
   return ids.toSorted();
 }
 

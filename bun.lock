@@ -15,10 +15,23 @@
         "vitest": "catalog:",
       },
     },
+    "apps/cli": {
+      "name": "@hackcove/slashproduct",
+      "version": "0.1.0",
+      "bin": {
+        "slashproduct": "dist/index.js",
+      },
+      "devDependencies": {
+        "@hackcove/slashproduct-greetings": "workspace:*",
+        "@types/bun": "catalog:",
+        "vitest": "catalog:",
+      },
+    },
     "apps/web": {
       "name": "@slashproduct/web",
       "dependencies": {
-        "@hackcove/slashproduct-engine": "workspace:*",
+        "@hackcove/slashproduct-greetings-api": "workspace:*",
+        "@hackcove/slashproduct-greetings-ui": "workspace:*",
         "@hackcove/themes": "^0.3.1",
         "@hackcove/ui-react": "^0.11.2",
         "@tailwindcss/vite": "^4.3.5",
@@ -43,23 +56,38 @@
         "vitest": "catalog:",
       },
     },
-    "packages/cli": {
-      "name": "@hackcove/slashproduct",
-      "version": "0.1.0",
-      "bin": {
-        "slashproduct": "dist/index.js",
+    "domains/greetings/api": {
+      "name": "@hackcove/slashproduct-greetings-api",
+      "version": "0.0.0",
+      "dependencies": {
+        "@hackcove/slashproduct-greetings": "workspace:*",
       },
       "devDependencies": {
-        "@hackcove/slashproduct-engine": "workspace:*",
         "@types/bun": "catalog:",
         "vitest": "catalog:",
       },
     },
-    "packages/engine": {
-      "name": "@hackcove/slashproduct-engine",
+    "domains/greetings/engine/ts": {
+      "name": "@hackcove/slashproduct-greetings",
       "version": "0.0.0",
       "devDependencies": {
         "@types/bun": "catalog:",
+        "vitest": "catalog:",
+      },
+    },
+    "domains/greetings/ui": {
+      "name": "@hackcove/slashproduct-greetings-ui",
+      "version": "0.0.0",
+      "dependencies": {
+        "@hackcove/slashproduct-greetings": "workspace:*",
+        "@hackcove/ui-react": "^0.11.2",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
         "vitest": "catalog:",
       },
     },
@@ -187,9 +215,13 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.28.2", "", { "os": "win32", "cpu": "x64" }, "sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g=="],
 
-    "@hackcove/slashproduct": ["@hackcove/slashproduct@workspace:packages/cli"],
+    "@hackcove/slashproduct": ["@hackcove/slashproduct@workspace:apps/cli"],
 
-    "@hackcove/slashproduct-engine": ["@hackcove/slashproduct-engine@workspace:packages/engine"],
+    "@hackcove/slashproduct-greetings": ["@hackcove/slashproduct-greetings@workspace:domains/greetings/engine/ts"],
+
+    "@hackcove/slashproduct-greetings-api": ["@hackcove/slashproduct-greetings-api@workspace:domains/greetings/api"],
+
+    "@hackcove/slashproduct-greetings-ui": ["@hackcove/slashproduct-greetings-ui@workspace:domains/greetings/ui"],
 
     "@hackcove/themes": ["@hackcove/themes@0.3.1", "", { "peerDependencies": { "tailwindcss": "^4" } }, "sha512-aBbshop5mr4yXJoANIJQ7dOZk2mmi+Grb05TQ0gBFTA+jApnkPfmFSYgq9iVSLmNg9KmRdFwmzG8uG7DTwz9kw=="],
 

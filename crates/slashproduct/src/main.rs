@@ -21,7 +21,7 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         ["greet", name] => {
-            println!("{}", slashproduct_core::greet(name));
+            println!("{}", slashproduct_greetings::greet(name));
             ExitCode::SUCCESS
         }
         _ => {

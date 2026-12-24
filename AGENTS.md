@@ -25,31 +25,37 @@ locally (`scripts/template/init.test.ts`).
 Follow the [monorepo skill](.claude/skills/monorepo/SKILL.md) to register projects and run tasks.
 Run project checks through moon. Direct test and lint runs do not verify the gate.
 Add checks as moon tasks with accurate inputs. Keep workflow files for orchestration.
-Record architecture decisions in [docs/decisions/](docs/decisions/README.md) in the same PR.
+Start in the owning domain. Apps compose domain exports. Shared packages must never depend on domains or apps.
+Record boundary changes and choices that constrain future work in [docs/decisions/](docs/decisions/README.md) in the same PR.
 Update [ARCHITECTURE.md](ARCHITECTURE.md) whenever a project boundary changes.
 
 ## The gate
 
 A moon workspace (moon is pinned in the root `package.json`) on Bun workspaces.
-`.moon/workspace.yml` lists the projects, `.moon/tasks/*.yml` holds what they inherit (shared inputs,
-the Vitest `test` task for the projects tagged `ts`, and the cargo tasks for the ones tagged `rust`),
-and each project has a `moon.yml`. There is no toolchain file: every task runs on the system
+`.moon/workspace.yml` lists the projects, `.moon/tasks/*.yml` holds shared inputs
+and the Vitest `test` task for projects tagged `ts`. Each project has a `moon.yml`.
+<!-- template:begin rust -->
+Projects tagged `rust` inherit their cargo tasks.
+<!-- template:end rust -->
+There is no toolchain file: every task runs on the system
 toolchain, so moon never downloads Bun or runs `bun install`. Keep it that way (no
 `.moon/toolchains.yml`, `pipeline.installDependencies: false`).
 
 | Project | Path | What it is |
 | --- | --- | --- |
 <!-- template:begin engine -->
-| `engine` | `packages/engine` | the engine, a TypeScript library |
+| `greetings-ts` | `domains/greetings/engine/ts` | greeting rules in TypeScript |
 <!-- template:end engine -->
 <!-- template:begin cli -->
-| `cli` | `packages/cli` | the `slashproduct` bin: argv, stdout and exit codes, over the engine |
+| `cli` | `apps/cli` | the `slashproduct` bin: argv, stdout and exit codes, calls greetings-ts |
 <!-- template:end cli -->
 <!-- template:begin rust -->
-| `core` | `crates/slashproduct-core` | the engine, a Rust library |
-| `bin` | `crates/slashproduct` | the `slashproduct` binary, over `slashproduct-core` |
+| `greetings-rust` | `domains/greetings/engine/rust` | greeting rules in Rust |
+| `bin` | `crates/slashproduct` | the `slashproduct` binary, over `slashproduct-greetings` |
 <!-- template:end rust -->
 <!-- template:begin web -->
+| `greetings-api` | `domains/greetings/api` | greeting request handler |
+| `greetings-ui` | `domains/greetings/ui` | greeting page |
 | `web` | `apps/web` | the web app: TanStack Start on Cloudflare Workers |
 <!-- template:end web -->
 | `scripts` | `scripts` | the repo checks and their tests |
@@ -83,7 +89,7 @@ clippy's `pedantic` group included. The `gate` job also runs `cargo deny --locke
 
 <!-- template:end rust -->
 <!-- template:begin web -->
-The `apps` job runs when the apps or packages change: `bunx moon run web:test-e2e` (Playwright
+The `apps` job runs when apps, domains, packages or shared configuration change: `bunx moon run web:test-e2e` (Playwright
 against a local production build), then `bunx moon run web:build --force` and the deploy dry run
 (`(cd apps/web && bunx wrangler deploy --dry-run --outdir "$TMPDIR/web-dry")`, no Cloudflare
 credentials needed). First time on a machine: `(cd apps/web && bunx playwright install

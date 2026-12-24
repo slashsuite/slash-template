@@ -8,7 +8,7 @@ edition.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-slashproduct-core = { path = "../slashproduct-core" }
+slashproduct-greetings = { path = "../../domains/greetings/engine/rust" }
 
 [lints]
 workspace = true

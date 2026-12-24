@@ -1,4 +1,4 @@
-//! The `SlashProduct` engine. The binary in `crates/slashproduct` is its command line.
+//! Greeting rules for `SlashProduct`. The binary in `crates/slashproduct` is its command line.
 
 /// The greeting the `greet` command prints.
 #[must_use]

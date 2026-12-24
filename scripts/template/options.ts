@@ -24,8 +24,8 @@ export const USAGE = `usage: bun scripts/init.ts --name <Name> --licence mit|ela
   --licence   mit (MIT License) or elastic (Elastic License 2.0)
   --engine    ts (a TypeScript engine and npm CLI) or rust (a cargo workspace with a Rust CLI);
               give it twice for both, side by side
-  --web       add the web app (TanStack Start on Cloudflare); it imports the TypeScript engine
-              package, so --web with only --engine rust adds packages/engine as well
+  --web       add the web app (TanStack Start on Cloudflare); its domain UI and API use TypeScript,
+              so --web with only --engine rust adds domains/greetings/engine/ts as well
 `;
 
 export class UsageError extends Error {}
