@@ -67,3 +67,15 @@ it.each([
   );
   expect(checkDependencies(root)).toEqual(["packages/lib/package.json: lib -> one (one)"]);
 });
+
+it.each(["file:../../two/api", "link:../../two/api", "workspace:api@*"])(
+  "checks aliased dependencies (%s)",
+  (spec) => {
+    const root = fixture();
+    writeFileSync(
+      join(root, "domains/one/engine/package.json"),
+      JSON.stringify({ name: "one", dependencies: { alias: spec } }),
+    );
+    expect(checkDependencies(root)).toEqual(["domains/one/engine/package.json: one -> api (api)"]);
+  },
+);

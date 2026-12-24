@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { checkGates } from "../test/gates.ts";
 import { checkProduct } from "./check.ts";
-import { jsonField, listFiles } from "./files.ts";
+import { jsonField, listDirs, listFiles } from "./files.ts";
 import { type Licence, parseOptions } from "./options.ts";
 
 const templateRoot = join(import.meta.dirname, "..", "..");
@@ -92,9 +92,11 @@ it("refuses invalid names and directory, package or moon collisions without edit
   const text = readFileSync(workspace, "utf8").replace("  cli:", "  occupied-engine:");
   writeFileSync(workspace, text);
   const before = snapshot(root);
+  const directories = listDirs(root);
   for (const name of ["../bad", "Upper", "bad_name", "", "taken", "greetings-api", "occupied"]) {
     const result = Bun.spawnSync(["bun", "scripts/new-domain.ts", name], { cwd: root });
     expect(result.exitCode).toBe(1);
     expect(snapshot(root)).toEqual(before);
+    expect(listDirs(root)).toEqual(directories);
   }
 });

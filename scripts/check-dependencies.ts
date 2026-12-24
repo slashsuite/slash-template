@@ -54,24 +54,39 @@ function forbidden(from: string, to: string) {
   return false;
 }
 
-function dependencies(manifest: Record<string, unknown>) {
-  const names: string[] = [];
-  for (const [key, value] of Object.entries(manifest)) {
-    if (
-      ![
-        "dependencies",
-        "devDependencies",
-        "optionalDependencies",
-        "peerDependencies",
-        "bundleDependencies",
-        "bundledDependencies",
-      ].includes(key) ||
-      !value ||
-      typeof value !== "object"
-    )
+const dependencyFields = [
+  "dependencies",
+  "devDependencies",
+  "optionalDependencies",
+  "peerDependencies",
+  "bundleDependencies",
+  "bundledDependencies",
+];
+
+type Project = ReturnType<typeof projects>[number];
+
+function aliasTarget(spec: string, from: Project, all: Project[]) {
+  const local = /^(?:file|link):(.+)$/.exec(spec)?.[1];
+  if (local) return all.find((p) => relative(p.path, join(from.path, local)) === "")?.name;
+  const alias = /^(?:workspace|npm):((?:@[^/]+\/)?[^@/]+)@/.exec(spec)?.[1];
+  return alias;
+}
+
+function dependencies(project: Project, all: Project[]) {
+  const names = new Set<string>();
+  for (const field of dependencyFields) {
+    const value = project.manifest[field];
+    if (!value || typeof value !== "object") continue;
+    if (Array.isArray(value)) {
+      for (const name of value.filter((item: unknown): item is string => typeof item === "string"))
+        names.add(name);
       continue;
-    for (const name of Array.isArray(value) ? value : Object.keys(value))
-      if (typeof name === "string") names.push(name);
+    }
+    for (const [name, spec] of Object.entries<unknown>({ ...value })) {
+      names.add(name);
+      const target = typeof spec === "string" && aliasTarget(spec, project, all);
+      if (target) names.add(target);
+    }
   }
   return names;
 }
@@ -91,7 +106,7 @@ export function checkDependencies(root: string) {
       if (target && forbidden(project.path, target.path))
         errors.push(file + ": " + project.id + " -> " + name + " (" + target.id + ")");
     }
-    for (const name of dependencies(project.manifest)) check(project.file, name);
+    for (const name of dependencies(project, all)) check(project.file, name);
     for (const path of globSync("**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}", {
       cwd: join(root, project.path),
       exclude: ["**/node_modules/**", "**/dist/**", "**/.wrangler/**", "**/.tanstack/**"],
