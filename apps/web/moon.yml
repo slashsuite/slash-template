@@ -18,16 +18,14 @@ tasks:
       runFromWorkspaceRoot: true
   build:
     command: "bun run vite build"
-    # The Cloudflare plugin also writes .wrangler/deploy/config.json, the redirect that vite preview
-    # and wrangler deploy read; without it a cache hit restores dist they cannot find.
+    # The Cloudflare Vite plugin writes the Build Output Specification under .cloudflare/output,
+    # which vite preview and cf deploy --prebuilt read.
     outputs:
-      - "dist"
-      - ".wrangler/deploy"
+      - ".cloudflare/output"
   # Its Playwright webServer builds with the e2e env itself, so it has no dependency on `build`.
   # Cached: the suite runs on localhost against this project's own build, so its result depends on
   # the inputs alone. `$CI` is an input because it turns on `forbidOnly`. Its output is the
-  # PixelSlash shots the CI upload step reads, so a hit restores them; `dist` is not an output, so a
-  # hit leaves it as it was.
+  # PixelSlash shots the CI upload step reads. A hit restores the shots and leaves the Worker build alone.
   test-e2e:
     command: "bun run playwright test"
     outputs:

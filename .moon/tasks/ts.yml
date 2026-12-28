@@ -16,6 +16,7 @@ implicitInputs:
   # Playwright output are what a build or a test run leaves behind.
   - "!/**/node_modules/**"
   - "!/**/dist/**"
+  - "!/**/.cloudflare/**"
   - "!/**/.wrangler/**"
   - "!/**/.tanstack/**"
   - "!/**/test-results/**"

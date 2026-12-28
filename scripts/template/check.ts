@@ -77,10 +77,17 @@ function checkWeb(check: Check): void {
   if (web !== ci.includes("bunx pixelslash upload"))
     check.fail(`ci.yml ${web ? "lacks" : "has"} the PixelSlash upload step`);
   if (!web && ci.toLowerCase().includes("pixelslash")) check.fail("ci.yml mentions PixelSlash");
+  expectPath(check, "apps/web/wrangler.jsonc", false);
+  expectPath(check, "apps/web/cloudflare.config.ts", web);
+  if (web !== ci.includes("bunx cf deploy --dry-run --prebuilt"))
+    check.fail("CI must dry-run the prebuilt Worker only for web products");
   if (web) checkWebDependencies(check);
 }
 
 function checkWebDependencies(check: Check): void {
+  const config = readFileSync(join(check.root, "apps/web/cloudflare.config.ts"), "utf8");
+  const worker = nameForms(check.options.name).lower + "-web";
+  if (!config.includes(`name: "${worker}"`)) check.fail(`Expected Worker ${worker}`);
   const engine = `@slashsuite/${nameForms(check.options.name).lower}-greetings`;
   const pkg = readFileSync(join(check.root, "apps/web/package.json"), "utf8");
   for (const role of ["api", "ui"]) {
