@@ -2,7 +2,7 @@
 import { readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
-const SKIPPED = new Set(["node_modules", ".git", "dist", ".wrangler", ".tanstack"]);
+const SKIPPED = new Set(["node_modules", ".git", "dist", ".cloudflare", ".wrangler", ".tanstack"]);
 const SKIPPED_PATHS = new Set([".moon/cache"]);
 
 function skipped(root: string, path: string, entry: string): boolean {
