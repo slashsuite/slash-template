@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@slashsuite/slashproduct-greetings": "workspace:*",
-    "@slashsuite/ui-react": "^0.19.2",
+    "@slashsuite/ui-react": "^0.19.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
