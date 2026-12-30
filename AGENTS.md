@@ -1,7 +1,7 @@
 # SlashProduct: repo conventions
 
 <!-- template:begin self-test -->
-Run `scripts/init.ts` only on a disposable copy under `$TMPDIR`. Guard optional content (`web`, `mit`, `elastic`, `self-test`) with paired template markers or `PART_PATHS` in `scripts/template/product.ts`. Edit optional root package scripts through init. Use `SlashProduct`, `slashproduct` and `SLASHPRODUCT` as placeholders, including in paths. Run `bunx moon run scripts:test` to check all four generated variants. CI also runs each variant's gate.
+Run `scripts/init.ts` in a copy of the template. Guard optional content (`web`, `mit`, `elastic`, `self-test`) with paired template markers or `PART_PATHS` in `scripts/template/product.ts`. Edit optional root package scripts through init. Use `SlashProduct`, `slashproduct` and `SLASHPRODUCT` as placeholders, including in paths. Run `bunx moon run scripts:test` to check all four generated variants. CI also runs each variant's gate.
 <!-- template:end self-test -->
 
 ## Working across projects
@@ -33,7 +33,7 @@ bun run test
 bun run build
 ```
 
-Run project checks through Moon. Add checks as Moon tasks with accurate inputs and keep workflows for orchestration. Keep Moon on system tools without a toolchain file and with `pipeline.installDependencies: false`. Fix lint failures without disabling rules. Declare dependencies in the importing package. Exclude generated files from formatting.
+Run project checks through Moon. Add checks as Moon tasks with accurate inputs and keep workflows for orchestration. Keep Moon on system tools without a toolchain file and with `pipeline.installDependencies: false`. Fix lint failures without disabling rules. The lint gate rejects em and en dashes. Declare dependencies in the importing package. Exclude generated files from formatting.
 
 <!-- template:begin web -->
 For app, domain, package or shared configuration changes, run `bunx moon run web:test-e2e`, then `bunx moon run web:build --force`, then `(cd apps/web && bunx cf deploy --dry-run --prebuilt)`. Install `chromium-headless-shell` with Playwright if needed. For web UI changes, follow the [visual check](README.md#visual-check) and pass [UI review](.github/workflows/ui-review.yml).
@@ -43,7 +43,7 @@ Run `bun run audit` for local advisory checks. The [scheduled audit](.github/wor
 
 ## Landing
 
-Branch from main, pass the gate, rebase on `origin/main`, push the branch and open a PR. Never push directly to main. Use a Conventional Commit subject (`<type>(<scope>): <subject>`) for commits and the squash. Use a type from `feat fix docs chore refactor test perf build ci style revert`. Stage by path or with `git add -A`. Omit AI attribution and `Co-Authored-By` from commits and PRs.
+Branch from main, pass the gate, rebase on `origin/main`, push the branch and open a PR. Never push directly to main. Use a Conventional Commit subject (`<type>(<scope>): <subject>`) for commits and the squash. Use a type from `feat fix docs chore refactor test perf build ci style revert`. Stage by path or with `git add -A`. Never use `git commit -am`. Omit AI attribution and `Co-Authored-By` from commits and PRs.
 
 The [release workflow](.github/workflows/release.yml) publishes the CLI after CI on a `v*` tag matching the package version, using npm trusted publishing with provenance.
 
